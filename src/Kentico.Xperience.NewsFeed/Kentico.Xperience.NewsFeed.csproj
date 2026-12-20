@@ -3,7 +3,7 @@
     <Product>Xperience by Kentico News Feed</Product>
     <Title>$(Product)</Title>
     <PackageId>Kentico.Xperience.NewsFeed</PackageId>
-    <Description>Core services and registration for Xperience by Kentico News Feed.</Description>
+    <Description>DEPRECATED: replaced by Kentico.Xperience.Labs.NewsFeed. Core services and registration for Xperience by Kentico News Feed.</Description>
   </PropertyGroup>
 
   <ItemGroup>

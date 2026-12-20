@@ -7,6 +7,11 @@
 | Kentico.Xperience.NewsFeed       | [![Kentico.Xperience.NewsFeed - NuGet Package](https://img.shields.io/nuget/v/Kentico.Xperience.NewsFeed.svg)](https://www.nuget.org/packages/Kentico.Xperience.NewsFeed)                   |
 | Kentico.Xperience.NewsFeed.Admin | [![Kentico.Xperience.NewsFeed.Admin - NuGet Package](https://img.shields.io/nuget/v/Kentico.Xperience.NewsFeed.Admin.svg)](https://www.nuget.org/packages/Kentico.Xperience.NewsFeed.Admin) |
 
+> [!WARNING]
+> These package IDs are deprecated and 2.0.0 is the final release under them. Future releases ship as `Kentico.Xperience.Labs.NewsFeed` and `Kentico.Xperience.Labs.NewsFeed.Admin` (namespace `Kentico.Xperience.Labs.NewsFeed`). See [releases](https://github.com/Kentico/xperience-by-kentico-news-feed/releases).
+>
+> Run `dotnet list package --deprecated` to find old references. Suppress warning `KXNF0001` until you migrate, if needed.
+
 ## Description
 
 An experimental integration to deliver news directly into the Xperience administration.
@@ -31,6 +36,7 @@ This project is an example of using [headless channels and content in Xperience 
 
 | Xperience Version | Library Version |
 | ----------------- | --------------- |
+| >= 31.2.1         | 2.0.0 (final)   |
 | >= 31.2.1         | 1.0.0           |
 
 ### Dependencies

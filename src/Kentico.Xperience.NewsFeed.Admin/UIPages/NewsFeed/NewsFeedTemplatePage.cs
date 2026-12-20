@@ -8,6 +8,7 @@ namespace Kentico.Xperience.NewsFeed.Admin;
 [UIPermission(SystemPermissions.VIEW)]
 [UIPermission(SystemPermissions.UPDATE)]
 [UIEvaluatePermission(SystemPermissions.VIEW)]
+[Obsolete(DeprecationMessages.PackageRenamed, DiagnosticId = DeprecationMessages.DiagnosticId, UrlFormat = DeprecationMessages.Url)]
 public class NewsFeedTemplatePage(INewsFeedService newsFeedService) : Page<NewsFeedTemplateProperties>
 {
     public override Task<NewsFeedTemplateProperties> ConfigureTemplateProperties(NewsFeedTemplateProperties properties) =>
