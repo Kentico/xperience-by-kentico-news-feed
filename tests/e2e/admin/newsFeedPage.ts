@@ -45,8 +45,19 @@ export class NewsFeedPage {
     await expect(this.refreshButton).toBeVisible({ timeout: 30_000 });
   }
 
+  // Without a headless API key, LoadFeed shows an error snackbar that can cover
+  // the Refresh feed button, so close any open notifications first.
+  async closeNotifications(): Promise<void> {
+    const close = this.page.getByRole("button", { name: "Close notification" });
+    for (let i = 0; i < 5 && (await close.count()) > 0; i++) {
+      await close.first().click();
+    }
+    await expect(close).toHaveCount(0, { timeout: 10_000 });
+  }
+
   // Runs the RefreshFeed page command; the button is disabled while it runs
   async expectRefreshCompletes(): Promise<void> {
+    await this.closeNotifications();
     await this.refreshButton.click();
     await expect(this.refreshButton).toBeEnabled({ timeout: 30_000 });
   }
