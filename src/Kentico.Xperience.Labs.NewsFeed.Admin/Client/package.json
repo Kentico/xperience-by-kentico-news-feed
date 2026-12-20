@@ -1,0 +1,62 @@
+{
+  "name": "kentico-xperience-labs-news-feed-admin",
+  "version": "1.0.0",
+  "description": "Admin client module for Xperience by Kentico Labs: News Feed.",
+  "private": true,
+  "scripts": {
+    "start": "webpack serve --mode development",
+    "build:dev": "webpack --mode development",
+    "build": "webpack --mode production",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0",
+    "lint:fix": "eslint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@kentico/xperience-admin-base": "32.0.0",
+    "@kentico/xperience-admin-components": "32.0.0",
+    "classnames": "2.5.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.19",
+    "@babel/plugin-transform-runtime": "7.29.18",
+    "@babel/preset-env": "7.29.17",
+    "@babel/preset-react": "7.29.17",
+    "@babel/preset-typescript": "7.29.17",
+    "@eslint/js": "10.0.1",
+    "@kentico/xperience-webpack-config": "32.0.0",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "babel-loader": "10.1.1",
+    "css-loader": "7.1.5",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "postcss": "8.5.35",
+    "postcss-loader": "8.2.2",
+    "prettier": "3.10.2",
+    "style-loader": "4.0.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "webpack": "5.113.0",
+    "webpack-cli": "7.3.3",
+    "webpack-dev-server": "6.2.1"
+  },
+  "overrides": {
+    "react": "$react",
+    "react-dom": "$react"
+  },
+  "browserslist": [
+    "> .2% and last 3 versions",
+    "not op_mini all",
+    "not IE 11"
+  ]
+}

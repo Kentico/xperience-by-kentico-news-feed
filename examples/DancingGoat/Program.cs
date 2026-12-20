@@ -1,10 +1,14 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+using CMS.Base;
+
 using DancingGoat;
 using DancingGoat.EmailComponents;
 using DancingGoat.Helpers.Generators;
 using DancingGoat.Models;
 using DancingGoat.Services;
-
-using CMS.Base;
 
 using Kentico.Activities.Web.Mvc;
 using Kentico.Commerce.Web.Mvc;
@@ -13,27 +17,35 @@ using Kentico.EmailBuilder.Web.Mvc;
 using Kentico.Membership;
 using Kentico.OnlineMarketing.Web.Mvc;
 using Kentico.PageBuilder.Web.Mvc;
-using Kentico.Xperience.Mjml;
 using Kentico.Web.Mvc;
+using Kentico.Xperience.Admin.Base;
+using Kentico.Xperience.Labs.NewsFeed;
+using Kentico.Xperience.Labs.NewsFeed.Admin;
+using Kentico.Xperience.Mjml;
 
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Routing;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 using Samples.DancingGoat;
-using Kentico.Xperience.Admin.Base;
-using Kentico.Xperience.NewsFeed.Admin;
 
+// News Feed application in the administration: the library ships the page (NewsFeedTemplatePage),
+// the site registers the application, its category, name, and icon
 [assembly: UICategory("DancingGoat.Admin.NewsFeed.Category", "Dancing Goat", Icons.Cup, 100)]
 [assembly: UIApplication(
-    "Kentico.Xperience.NewsFeed.Admin.Application",
+    "DancingGoat.Admin.NewsFeed.Application",
     typeof(NewsFeedTemplatePage),
     "product-news",
     "Product News",
     "DancingGoat.Admin.NewsFeed.Category",
     Icons.Cup,
-    "@kentico/xperience-integrations-news-feed-web-admin/NewsFeed")]
+    "@kentico/xperience-labs-news-feed-admin/NewsFeed")]
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,7 +60,8 @@ builder.Services.AddKentico(features =>
         {
             LandingPage.CONTENT_TYPE_NAME,
             ContactsPage.CONTENT_TYPE_NAME,
-            ArticlePage.CONTENT_TYPE_NAME
+            ArticlePage.CONTENT_TYPE_NAME,
+            HomePage.CONTENT_TYPE_NAME
         }
     });
 
@@ -71,8 +84,8 @@ builder.Services.AddLocalization()
     });
 
 builder.Services.AddDancingGoatServices();
-builder.Services.AddSingleton<IEmailActivityTrackingEvaluator, EmailActivityTrackingEvaluator>();
 builder.Services.AddNewsFeed<NewsFeedGraphqlService>(builder.Configuration);
+builder.Services.AddSingleton<IEmailActivityTrackingEvaluator, EmailActivityTrackingEvaluator>();
 
 ConfigureEmailBuilder(builder.Services);
 ConfigureMembershipServices(builder.Services);
@@ -82,17 +95,21 @@ if (builder.Environment.IsDevelopment())
     builder.Services.Configure<UrlResolveOptions>(options => options.UseSSL = false);
 }
 
+builder.AddDancingGoatLocalEnvironment();
+builder.AddDancingGoatManagementApi();
+
 var app = builder.Build();
 
 app.InitKentico();
 
-app.InitializeDancingGoat();
 
 app.UseStaticFiles();
 
 app.UseCookiePolicy();
 
 app.UseAuthentication();
+
+app.UseDancingGoatManagementApi();
 
 
 app.UseKentico();
@@ -132,7 +149,7 @@ app.Run();
 
 static void ConfigureMembershipServices(IServiceCollection services)
 {
-    services.AddIdentity<ApplicationUser, NoOpApplicationRole>(options =>
+    services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
     {
         options.Password.RequireDigit = false;
         options.Password.RequireNonAlphanumeric = false;
@@ -144,16 +161,18 @@ static void ConfigureMembershipServices(IServiceCollection services)
         options.SignIn.RequireConfirmedAccount = true;
     })
         .AddUserStore<ApplicationUserStore<ApplicationUser>>()
-        .AddRoleStore<NoOpApplicationRoleStore>()
+        .AddRoleStore<ApplicationRoleStore<ApplicationRole>>()
         .AddUserManager<UserManager<ApplicationUser>>()
+        .AddRoleManager<RoleManager<ApplicationRole>>()
         .AddSignInManager<SignInManager<ApplicationUser>>();
 
     services.ConfigureApplicationCookie(options =>
     {
         options.ExpireTimeSpan = TimeSpan.FromDays(14);
         options.SlidingExpiration = true;
-        options.AccessDeniedPath = new PathString("/account/login");
-        options.Events.OnRedirectToAccessDenied = ctx =>
+        options.LoginPath = new PathString("/account/login");
+        options.AccessDeniedPath = new PathString("/error/403");
+        options.Events.OnRedirectToLogin = ctx =>
         {
             var factory = ctx.HttpContext.RequestServices.GetRequiredService<IUrlHelperFactory>();
             var urlHelper = factory.GetUrlHelper(new ActionContext(ctx.HttpContext, new RouteData(ctx.HttpContext.Request.RouteValues), new ActionDescriptor()));

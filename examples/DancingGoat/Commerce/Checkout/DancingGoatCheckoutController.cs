@@ -13,7 +13,6 @@ using DancingGoat;
 using DancingGoat.Commerce;
 using DancingGoat.Helpers;
 using DancingGoat.Models;
-using DancingGoat.Services;
 
 using Kentico.Commerce.Web.Mvc;
 using Kentico.Content.Web.Mvc.Routing;
@@ -34,7 +33,6 @@ namespace DancingGoat.Commerce;
 public sealed class DancingGoatCheckoutController : Controller
 {
     private readonly CountryStateRepository countryStateRepository;
-    private readonly WebPageUrlProvider webPageUrlProvider;
     private readonly ICurrentShoppingCartRetriever currentShoppingCartRetriever;
     private readonly ICurrentShoppingCartDiscardHandler currentShoppingCartDiscardHandler;
     private readonly UserManager<ApplicationUser> userManager;
@@ -47,11 +45,14 @@ public sealed class DancingGoatCheckoutController : Controller
     private readonly PaymentRepository paymentRepository;
     private readonly ShippingRepository shippingRepository;
     private readonly CalculationService calculationService;
+    private readonly PriceCalculationTotalsCalculator priceCalculationTotalsCalculator;
+    private readonly ShippingMethodOptionsService shippingMethodOptionsService;
+    private readonly FreeGiftViewModelProvider freeGiftViewModelProvider;
+    private readonly ShoppingCartFreeGiftService shoppingCartFreeGiftService;
     private readonly IInfoProvider<OrderInfo> orderInfoProvider;
 
     public DancingGoatCheckoutController(
         CountryStateRepository countryStateRepository,
-        WebPageUrlProvider webPageUrlProvider,
         ICurrentShoppingCartRetriever currentShoppingCartRetriever,
         ICurrentShoppingCartDiscardHandler currentShoppingCartDiscardHandler,
         UserManager<ApplicationUser> userManager,
@@ -64,10 +65,13 @@ public sealed class DancingGoatCheckoutController : Controller
         PaymentRepository paymentRepository,
         ShippingRepository shippingRepository,
         CalculationService calculationService,
+        PriceCalculationTotalsCalculator priceCalculationTotalsCalculator,
+        ShippingMethodOptionsService shippingMethodOptionsService,
+        FreeGiftViewModelProvider freeGiftViewModelProvider,
+        ShoppingCartFreeGiftService shoppingCartFreeGiftService,
         IInfoProvider<OrderInfo> orderInfoProvider)
     {
         this.countryStateRepository = countryStateRepository;
-        this.webPageUrlProvider = webPageUrlProvider;
         this.currentShoppingCartRetriever = currentShoppingCartRetriever;
         this.currentShoppingCartDiscardHandler = currentShoppingCartDiscardHandler;
         this.userManager = userManager;
@@ -80,6 +84,10 @@ public sealed class DancingGoatCheckoutController : Controller
         this.paymentRepository = paymentRepository;
         this.shippingRepository = shippingRepository;
         this.calculationService = calculationService;
+        this.priceCalculationTotalsCalculator = priceCalculationTotalsCalculator;
+        this.shippingMethodOptionsService = shippingMethodOptionsService;
+        this.freeGiftViewModelProvider = freeGiftViewModelProvider;
+        this.shoppingCartFreeGiftService = shoppingCartFreeGiftService;
         this.orderInfoProvider = orderInfoProvider;
     }
 
@@ -87,39 +95,105 @@ public sealed class DancingGoatCheckoutController : Controller
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        return View(await GetCheckoutViewModel(CheckoutStep.CheckoutCustomer, null, null, null, null, null, 0, cancellationToken));
+        var shoppingCart = await currentShoppingCartRetriever.Get(cancellationToken);
+        if (shoppingCart != null)
+        {
+            var shoppingCartData = shoppingCart.GetShoppingCartDataModel();
+            var calculationResult = await calculationService.CalculateShoppingCart(shoppingCartData, cancellationToken);
+            await shoppingCartFreeGiftService.UpdateFreeGiftClaims(shoppingCartData, calculationResult, cancellationToken);
+
+            shoppingCart.StoreShoppingCartDataModel(shoppingCartData);
+            if (shoppingCart.HasChanged)
+            {
+                shoppingCart.Update();
+            }
+        }
+
+        return View(await GetCustomerStepViewModel(null, null, null, null, cancellationToken));
     }
 
 
     [HttpPost]
-    public async Task<IActionResult> Index(CustomerViewModel customer, CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress, PaymentShippingViewModel paymentShipping, CheckoutStep checkoutStep, CancellationToken cancellationToken)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Index(CustomerViewModel customer, CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress, PaymentShippingViewModel paymentShipping, CancellationToken cancellationToken)
     {
-        if (!await IsValid(billingAddress, shippingAddress, cancellationToken) || checkoutStep == CheckoutStep.CheckoutCustomer)
+        if (!await IsValid(billingAddress, shippingAddress, paymentShipping, cancellationToken))
         {
-            return View(await GetCheckoutViewModel(CheckoutStep.CheckoutCustomer, customer, billingAddress, shippingAddress, null, paymentShipping, 0, cancellationToken));
+            return View(await GetCustomerStepViewModel(customer, billingAddress, shippingAddress, paymentShipping, cancellationToken));
         }
 
         var shoppingCart = await currentShoppingCartRetriever.Get(cancellationToken);
         if (shoppingCart == null)
         {
-            return View(await GetCheckoutViewModel(CheckoutStep.OrderConfirmation, customer, billingAddress, shippingAddress,
-                new ShoppingCartViewModel(Enumerable.Empty<ShoppingCartItemViewModel>(), 0, 0, 0, 0, null, Enumerable.Empty<CouponCodeViewModel>()), paymentShipping, 0, cancellationToken));
+            ModelState.AddModelError(string.Empty, localizer["Order not created. The shopping cart could not be found."]);
+
+            return View(await GetCheckoutViewModel(customer, billingAddress, shippingAddress,
+                ShoppingCartViewModel.Empty, paymentShipping, 0, 0, false, cancellationToken));
         }
 
         var shoppingCartData = shoppingCart.GetShoppingCartDataModel();
+        var calculationResult = await calculationService.CalculateShoppingCart(shoppingCartData, cancellationToken);
 
-        int.TryParse(paymentShipping.ShippingMethodId, out var shippingMethodId);
-        int.TryParse(paymentShipping.PaymentMethodId, out var paymentMethodId);
-
-        var calculationResult = await calculationService.Calculate(shoppingCartData, PriceCalculationMode.Checkout, shippingMethodId, paymentMethodId, billingAddress, cancellationToken);
-
-        var checkoutViewModel = await GetCheckoutViewModel(CheckoutStep.OrderConfirmation, customer, billingAddress, shippingAddress, null, paymentShipping, calculationResult.ShippingPrice, cancellationToken);
-        checkoutViewModel = checkoutViewModel with
+        // Items whose products were deleted or unpublished are dropped by the price calculation, so an order would be created without any items.
+        if (calculationResult.Items.Count == 0)
         {
-            ShoppingCart = await GetShoppingCartViewModel(calculationResult, shoppingCartData, cancellationToken)
-        };
+            ModelState.AddModelError(string.Empty, localizer["Order not created. The shopping cart does not contain any available products."]);
 
-        return View(checkoutViewModel);
+            return View(await GetCheckoutViewModel(customer, billingAddress, shippingAddress,
+                ShoppingCartViewModel.Empty, paymentShipping, 0, 0, false, cancellationToken));
+        }
+
+        string orderNumber;
+        try
+        {
+            orderNumber = await PlaceOrder(customer, billingAddress, shippingAddress, paymentShipping, shoppingCartData, cancellationToken);
+        }
+        catch (OrderProductsUnavailableException ex)
+        {
+            // Unavailable products are not shown in the cart, so the customer could not remove them on their own.
+            await RemoveItemsFromCurrentShoppingCart(ex.UnavailableProducts, cancellationToken);
+
+            var unavailableProductsMessage = ex.UnavailableProducts.Count == 1
+                ? localizer["Order not created. One product in the shopping cart is no longer offered in our store, so it was removed from the cart. Review the updated order and place it again."]
+                : localizer["Order not created. {0} products in the shopping cart are no longer offered in our store, so they were removed from the cart. Review the updated order and place it again.", ex.UnavailableProducts.Count];
+            ModelState.AddModelError(string.Empty, unavailableProductsMessage);
+
+            return View(await GetCustomerStepViewModel(customer, billingAddress, shippingAddress, paymentShipping, cancellationToken));
+        }
+        catch (OrderFreeGiftsNotGrantedException ex)
+        {
+            await RemoveFreeGiftItemsFromCurrentShoppingCart(ex.NotGrantedFreeGifts, cancellationToken);
+
+            ModelState.AddModelError(string.Empty, localizer["Order not created. Some free gifts in the shopping cart are no longer available, so they were removed from the cart. Review the updated order and place it again."]);
+
+            return View(await GetCustomerStepViewModel(customer, billingAddress, shippingAddress, paymentShipping, cancellationToken));
+        }
+
+        return View("ConfirmOrder", new ConfirmOrderViewModel(orderNumber));
+    }
+
+
+    /// <summary>
+    /// Re-renders the order summary card so the shipping and tax rows follow the currently
+    /// selected shipping method and billing address without a full page post.
+    /// </summary>
+    [HttpPost]
+    [Route("{languageName}/Checkout/GetOrderSummary")]
+    public async Task<IActionResult> GetOrderSummary(CustomerAddressViewModel billingAddress, PaymentShippingViewModel paymentShipping, string languageName, CancellationToken cancellationToken)
+    {
+        HttpContext.Request.RouteValues.Add(WebPageRoutingOptions.LANGUAGE_ROUTE_VALUE_KEY, languageName);
+
+        // The summary is re-rendered mid-edit; validation errors from the partially filled
+        // checkout form must not surface in the summary card markup.
+        ModelState.Clear();
+
+        var calculation = await CalculateCurrentShoppingCart(billingAddress, paymentShipping, cancellationToken);
+        if (calculation == null)
+        {
+            return PartialView("_OrderSummaryCard", new OrderSummaryViewModel(ShoppingCartViewModel.Empty, 0, 0, false));
+        }
+
+        return PartialView("_OrderSummaryCard", new OrderSummaryViewModel(calculation.ShoppingCart, calculation.CalculationResult.ShippingPrice, calculation.OriginalShippingPrice, calculation.HasFreeShippingPromotion));
     }
 
 
@@ -140,39 +214,59 @@ public sealed class DancingGoatCheckoutController : Controller
     }
 
 
-    [HttpPost]
-    [Route("{languageName}/OrderConfirmation/ConfirmOrder")]
-    public async Task<IActionResult> ConfirmOrder(CustomerViewModel customer, CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress, string languageName, PaymentShippingViewModel paymentShipping, CancellationToken cancellationToken)
+    /// <summary>
+    /// Creates the order from the shopping cart, discards the cart and returns the new order number.
+    /// </summary>
+    /// <remarks>
+    /// The order creation calculates the prices of the order, including the shipping price, on the server, never from client input.
+    /// </remarks>
+    private async Task<string> PlaceOrder(CustomerViewModel customer, CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress,
+        PaymentShippingViewModel paymentShipping, ShoppingCartDataModel shoppingCartData, CancellationToken cancellationToken)
     {
-        // Add the current language to the route values in order to tell XbyK what the current language is
-        // since this route is not handled by the XbyK content-tree-based routing
-        HttpContext.Request.RouteValues.Add(WebPageRoutingOptions.LANGUAGE_ROUTE_VALUE_KEY, languageName);
-
-        if (!ModelState.IsValid)
-        {
-            Redirect(await webPageUrlProvider.CheckoutPageUrl(languageName, cancellationToken: cancellationToken));
-        }
-
         var user = await GetAuthenticatedUser();
-
-        var shoppingCart = await currentShoppingCartRetriever.Get(cancellationToken);
-        if (shoppingCart == null)
-        {
-            return Content(localizer["Order not created. The shopping cart could not be found."]);
-        }
-
-        var shoppingCartData = shoppingCart.GetShoppingCartDataModel();
+        var languageName = currentLanguageRetriever.Get();
 
         int.TryParse(paymentShipping.PaymentMethodId, out var paymentMethodId);
         int.TryParse(paymentShipping.ShippingMethodId, out var shippingMethodId);
 
-        var orderId = await orderService.CreateOrder(shoppingCartData, customer, billingAddress, shippingAddress, user?.Id ?? 0, languageName, paymentMethodId, shippingMethodId, paymentShipping.ShippingPrice, cancellationToken);
+        var orderId = await orderService.CreateOrder(shoppingCartData, customer, billingAddress, shippingAddress, user?.Id ?? 0, languageName,
+            paymentMethodId, shippingMethodId, cancellationToken);
 
         await currentShoppingCartDiscardHandler.Discard(cancellationToken);
 
-        var orderNumber = await OrderIdToOrderNumber(orderId, cancellationToken);
+        return await OrderIdToOrderNumber(orderId, cancellationToken);
+    }
 
-        return View(new ConfirmOrderViewModel(orderNumber));
+
+    private async Task RemoveItemsFromCurrentShoppingCart(IReadOnlyCollection<ProductIdentifier> unavailableProducts, CancellationToken cancellationToken)
+    {
+        var shoppingCart = await currentShoppingCartRetriever.Get(cancellationToken);
+        if (shoppingCart == null)
+        {
+            return;
+        }
+
+        var shoppingCartData = shoppingCart.GetShoppingCartDataModel();
+        shoppingCartData.Items.RemoveAll(item => unavailableProducts.Contains(item.ProductIdentifier));
+
+        shoppingCart.StoreShoppingCartDataModel(shoppingCartData);
+        shoppingCart.Update();
+    }
+
+
+    private async Task RemoveFreeGiftItemsFromCurrentShoppingCart(IReadOnlyCollection<NotGrantedFreeGift> notGrantedFreeGifts, CancellationToken cancellationToken)
+    {
+        var shoppingCart = await currentShoppingCartRetriever.Get(cancellationToken);
+        if (shoppingCart == null)
+        {
+            return;
+        }
+
+        var shoppingCartData = shoppingCart.GetShoppingCartDataModel();
+        shoppingCartFreeGiftService.RemoveNotGrantedFreeGiftItems(shoppingCartData, notGrantedFreeGifts);
+
+        shoppingCart.StoreShoppingCartDataModel(shoppingCartData);
+        shoppingCart.Update();
     }
 
 
@@ -189,7 +283,7 @@ public sealed class DancingGoatCheckoutController : Controller
     }
 
 
-    private async Task<bool> IsValid(CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress, CancellationToken cancellationToken)
+    private async Task<bool> IsValid(CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress, PaymentShippingViewModel paymentShipping, CancellationToken cancellationToken)
     {
         // Validate state selection based on the selected country for billing address
         int.TryParse(billingAddress.CountryId, out int billingCountryId);
@@ -220,12 +314,98 @@ public sealed class DancingGoatCheckoutController : Controller
                 ModelState.AddModelError($"{nameof(shippingAddress)}.{nameof(ShippingAddressViewModel.StateId)}", CheckoutFormConstants.REQUIRED_FIELD_ERROR_MESSAGE);
             }
         }
+
+        if (!string.IsNullOrEmpty(paymentShipping.ShippingMethodId))
+        {
+            int.TryParse(paymentShipping.ShippingMethodId, out var shippingMethodId);
+            var shippingMethods = await shippingRepository.GetShipping(cancellationToken);
+            if (!shippingMethods.Any(method => method.ShippingMethodID == shippingMethodId))
+            {
+                ModelState.AddModelError($"{nameof(paymentShipping)}.{nameof(PaymentShippingViewModel.ShippingMethodId)}", localizer["The selected shipping method is not available. Select another one."]);
+            }
+        }
+
+        if (!string.IsNullOrEmpty(paymentShipping.PaymentMethodId))
+        {
+            int.TryParse(paymentShipping.PaymentMethodId, out var paymentMethodId);
+            var paymentMethods = await paymentRepository.GetPayments(cancellationToken);
+            if (!paymentMethods.Any(method => method.PaymentMethodID == paymentMethodId))
+            {
+                ModelState.AddModelError($"{nameof(paymentShipping)}.{nameof(PaymentShippingViewModel.PaymentMethodId)}", localizer["The selected payment method is not available. Select another one."]);
+            }
+        }
+
         return ModelState.IsValid;
     }
 
 
-    private async Task<CheckoutViewModel> GetCheckoutViewModel(CheckoutStep step, CustomerViewModel customerViewModel, CustomerAddressViewModel billingAddressViewModel, ShippingAddressViewModel shippingAddressViewModel,
-        ShoppingCartViewModel shoppingCartViewModel, PaymentShippingViewModel paymentShippingViewModel, decimal shippingPrice, CancellationToken cancellationToken)
+    /// <summary>
+    /// Builds the customer step view model including the shopping cart, so the order summary card
+    /// can be rendered next to the form.
+    /// </summary>
+    private async Task<CheckoutViewModel> GetCustomerStepViewModel(CustomerViewModel customer, CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress,
+        PaymentShippingViewModel paymentShipping, CancellationToken cancellationToken)
+    {
+        var calculation = await CalculateCurrentShoppingCart(billingAddress, paymentShipping, cancellationToken);
+        if (calculation == null)
+        {
+            return await GetCheckoutViewModel(customer, billingAddress, shippingAddress,
+                ShoppingCartViewModel.Empty, paymentShipping, 0, 0, false, cancellationToken);
+        }
+
+        return await GetCheckoutViewModel(customer, billingAddress, shippingAddress,
+            calculation.ShoppingCart, paymentShipping, calculation.CalculationResult.ShippingPrice, calculation.OriginalShippingPrice, calculation.HasFreeShippingPromotion, cancellationToken);
+    }
+
+
+    /// <summary>
+    /// Calculates the current shopping cart in checkout mode and builds its view model.
+    /// Returns <see langword="null"/> when there is no current shopping cart.
+    /// </summary>
+    private async Task<ShoppingCartCalculation> CalculateCurrentShoppingCart(CustomerAddressViewModel billingAddress, PaymentShippingViewModel paymentShipping, CancellationToken cancellationToken)
+    {
+        var shoppingCart = await currentShoppingCartRetriever.Get(cancellationToken);
+        if (shoppingCart == null)
+        {
+            return null;
+        }
+
+        var shoppingCartData = shoppingCart.GetShoppingCartDataModel();
+
+        int.TryParse(paymentShipping?.ShippingMethodId, out var shippingMethodId);
+        int.TryParse(paymentShipping?.PaymentMethodId, out var paymentMethodId);
+
+        var calculationResult = await calculationService.Calculate(shoppingCartData, PriceCalculationMode.Checkout, shippingMethodId, paymentMethodId, billingAddress, cancellationToken);
+        var (originalShippingPrice, hasFreeShippingPromotion) = await GetShippingPromotionDetails(calculationResult, shippingMethodId, cancellationToken);
+
+        return new ShoppingCartCalculation(calculationResult, await GetShoppingCartViewModel(calculationResult, shoppingCartData, cancellationToken), originalShippingPrice, hasFreeShippingPromotion);
+    }
+
+
+    /// <summary>
+    /// Resolves the shipping price before any shipping promotion discount, together with whether a free shipping
+    /// promotion is applied.
+    /// </summary>
+    private async Task<(decimal OriginalShippingPrice, bool HasFreeShippingPromotion)> GetShippingPromotionDetails(DancingGoatPriceCalculationResult calculationResult, int shippingMethodId, CancellationToken cancellationToken)
+    {
+        var appliedPromotion = calculationResult.PromotionData.FreeShippingPromotionCandidates.FirstOrDefault(candidate => candidate.Applied);
+        if (appliedPromotion == null)
+        {
+            return (calculationResult.ShippingPrice, false);
+        }
+
+        var shippingMethods = await shippingRepository.GetShipping(cancellationToken);
+        var originalShippingPrice = shippingMethods.FirstOrDefault(method => method.ShippingMethodID == shippingMethodId)?.ShippingMethodPrice ?? calculationResult.ShippingPrice;
+
+        return (originalShippingPrice, true);
+    }
+
+
+    private sealed record ShoppingCartCalculation(DancingGoatPriceCalculationResult CalculationResult, ShoppingCartViewModel ShoppingCart, decimal OriginalShippingPrice, bool HasFreeShippingPromotion);
+
+
+    private async Task<CheckoutViewModel> GetCheckoutViewModel(CustomerViewModel customerViewModel, CustomerAddressViewModel billingAddressViewModel, ShippingAddressViewModel shippingAddressViewModel,
+        ShoppingCartViewModel shoppingCartViewModel, PaymentShippingViewModel paymentShippingViewModel, decimal shippingPrice, decimal originalShippingPrice, bool hasFreeShippingPromotion, CancellationToken cancellationToken)
     {
         var user = await GetAuthenticatedUser();
 
@@ -290,15 +470,18 @@ public sealed class DancingGoatCheckoutController : Controller
         shippingAddressViewModel.States = shippingStates.Select(x => new SelectListItem() { Text = x.StateDisplayName, Value = x.StateID.ToString() }).ToList();
         shippingAddressViewModel.State = shippingStates.FirstOrDefault(state => state.StateID == shippingStateId)?.StateDisplayName;
 
+        int.TryParse(paymentShippingViewModel.PaymentMethodId, out var selectedPaymentMethodId);
+
         var payment = await paymentRepository.GetPayments(cancellationToken);
-        var shipping = await shippingRepository.GetShipping(cancellationToken);
 
         paymentShippingViewModel.Payments = payment.Select(x => new SelectListItem() { Text = x.PaymentMethodDisplayName, Value = x.PaymentMethodID.ToString() });
-        paymentShippingViewModel.Shippings = shipping.Select(x => new SelectListItem() { Text = x.ShippingMethodDisplayName, Value = x.ShippingMethodID.ToString() });
+        paymentShippingViewModel.Shippings = await shippingMethodOptionsService.GetShippingOptions(billingAddressViewModel, selectedPaymentMethodId, cancellationToken);
 
         paymentShippingViewModel.ShippingPrice = shippingPrice;
+        paymentShippingViewModel.OriginalShippingPrice = originalShippingPrice;
+        paymentShippingViewModel.HasFreeShippingPromotion = hasFreeShippingPromotion;
 
-        return new CheckoutViewModel(step, customerViewModel, billingAddressViewModel, shippingAddressViewModel, shoppingCartViewModel, paymentShippingViewModel);
+        return new CheckoutViewModel(customerViewModel, billingAddressViewModel, shippingAddressViewModel, shoppingCartViewModel, paymentShippingViewModel);
     }
 
 
@@ -309,7 +492,10 @@ public sealed class DancingGoatCheckoutController : Controller
         var products = await productRepository.GetProductsByIds(shoppingCartData.Items.Select(item => item.ProductIdentifier.Identifier), cancellationToken);
         var productPageUrls = await productRepository.GetProductPageUrls(products.Cast<IContentItemFieldsSource>().Select(p => p.SystemFields.ContentItemID), cancellationToken);
 
-        var totalWithoutShippingAndTax = PriceCalculationTotalsCalculator.GetTotalWithoutShippingAndTax(calculationResult);
+        var totalWithoutShippingAndTax = priceCalculationTotalsCalculator.GetTotalWithoutShippingAndTax(calculationResult);
+        var linesSubtotal = priceCalculationTotalsCalculator.GetLinesSubtotal(calculationResult);
+        var totalDiscount = priceCalculationTotalsCalculator.GetTotalDiscountAmount(calculationResult);
+        var claimedGifts = await freeGiftViewModelProvider.GetClaimedFreeGifts(calculationResult, cancellationToken);
 
         return new ShoppingCartViewModel(
             shoppingCartData.Items.Select(item =>
@@ -328,20 +514,22 @@ public sealed class DancingGoatCheckoutController : Controller
                         product.ProductFieldImage.FirstOrDefault()?.ImageFile.Url,
                         pageUrl,
                         item.Quantity,
-                        product.ProductFieldPrice,
                         calculationItem.LineSubtotalAfterLineDiscount,
                         item.Quantity * product.ProductFieldPrice,
-                        calculationItem.PromotionData.CatalogPromotionCandidates.FirstOrDefault(c => c.Applied)?.PromotionCandidate as DancingGoatCatalogPromotionCandidate,
                         item.ProductIdentifier.VariantIdentifier);
             })
             .Where(x => x != null)
             .ToList(),
             calculationResult.GrandTotal,
+            linesSubtotal,
             totalWithoutShippingAndTax,
             calculationResult.TotalTax,
-            0,
+            totalDiscount,
             null,
-            Enumerable.Empty<CouponCodeViewModel>());
+            Enumerable.Empty<CouponCodeViewModel>())
+        {
+            ClaimedFreeGifts = claimedGifts,
+        };
     }
 
 

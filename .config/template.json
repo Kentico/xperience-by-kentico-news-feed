@@ -1,0 +1,27 @@
+{
+  "template": "Kentico/repo-template-xperience",
+  "version": "v2.1.2",
+  "commit": "6424817106fd43b47ad1829157483b7e6227e80b",
+  "setup": {
+    "family": "Labs",
+    "name": "NewsFeed",
+    "displayName": "News Feed",
+    "example": false,
+    "noAdmin": false,
+    "gitHubOrg": "Kentico",
+    "repoSlug": "xperience-by-kentico-news-feed",
+    "author": null
+  },
+  "skipped": [
+    {
+      "release": "v2.1.2",
+      "change": "Placeholder sample code: CustomTemplate admin page and its UICategory, CustomLayoutTemplate client component, the AddNewsFeed() placeholder and its test, custom-template e2e spec and admin screenshot",
+      "reason": "Replaced by the News Feed page (NewsFeedTemplatePage, NewsFeedTemplate), AddNewsFeed<T>(), their unit tests, the news-feed e2e spec, and the news feed admin screenshot capture. The site registers the News Feed application and category itself, so the admin module registers only the client module"
+    },
+    {
+      "release": "v2.1.2",
+      "change": "tests/e2e/screenshots/live-site.screenshots.ts (live-site-home.png capture)",
+      "reason": "The library has no live-site UI; the README shows only the administration"
+    }
+  ]
+}

@@ -5,13 +5,13 @@
 Add the Admin package to your ASP.NET Core application using the .NET CLI. This includes the custom admin UI application and all required services.
 
 ```powershell
-dotnet add package Kentico.Xperience.NewsFeed.Admin
+dotnet add package Kentico.Xperience.Labs.NewsFeed.Admin
 ```
 
 If you only need the service contracts and DI registration (without the admin UI), you can use the core package separately:
 
 ```powershell
-dotnet add package Kentico.Xperience.NewsFeed
+dotnet add package Kentico.Xperience.Labs.NewsFeed
 ```
 
 ## Quick Start
@@ -20,6 +20,7 @@ Register the library's services in your ASP.NET Core application, passing in you
 
 ```csharp
 // Program.cs
+using Kentico.Xperience.Labs.NewsFeed;
 
 // ...
 
@@ -29,13 +30,11 @@ builder.Services.AddNewsFeed<YourNewsFeedService>(builder.Configuration);
 Add the required configuration to `appsettings.json`:
 
 ```json
-"Kentico": {
-  "NewsFeed": {
-    "EndpointUrl": "https://<your-headless-endpoint>/graphql/<channel-guid>",
-    "FeedItemId": "<headless-item-guid>",
-    "BearerToken": "<your-bearer-token>",
-    "CacheDurationMinutes": 5
-  }
+"KenticoLabsNewsFeed": {
+  "EndpointUrl": "https://<your-headless-endpoint>/graphql/<channel-guid>",
+  "FeedItemId": "<headless-item-guid>",
+  "BearerToken": "<your-bearer-token>",
+  "CacheDurationMinutes": 5
 }
 ```
 
@@ -43,7 +42,7 @@ Register the admin application in your application's assembly (typically in `Pro
 
 ```csharp
 using Kentico.Xperience.Admin.Base;
-using Kentico.Xperience.NewsFeed.Admin;
+using Kentico.Xperience.Labs.NewsFeed.Admin;
 
 [assembly: UICategory(
     "<your-category-identifier>",
@@ -52,13 +51,13 @@ using Kentico.Xperience.NewsFeed.Admin;
     100)]
 
 [assembly: UIApplication(
-    "Kentico.Xperience.NewsFeed.Admin.Application",
+    "MyApp.Admin.NewsFeed.Application",
     typeof(NewsFeedTemplatePage),
     "<page-slug>",
     "News Feed",
     "<your-category-identifier>",
     Icons.Cup,
-    "@kentico/xperience-integrations-news-feed-web-admin/NewsFeed")]
+    "@kentico/xperience-labs-news-feed-admin/NewsFeed")]
 ```
 
 Run the application and navigate to the registered "News Feed" application in the Xperience administration.
@@ -68,7 +67,7 @@ Run the application and navigate to the registered "News Feed" application in th
 The library does not fetch feed data itself. You provide the data retrieval logic by implementing `INewsFeedService`:
 
 ```csharp
-namespace Kentico.Xperience.NewsFeed.Services;
+namespace Kentico.Xperience.Labs.NewsFeed.Services;
 
 public interface INewsFeedService
 {
@@ -163,7 +162,7 @@ Adapt the query and field mappings to match your own headless channel schema.
 
 ## Configuration reference
 
-All settings live under the `Kentico:NewsFeed` section in `appsettings.json`.
+All settings live under the `KenticoLabsNewsFeed` section in `appsettings.json`.
 
 `AddNewsFeed<T>()` validates all required fields on startup and rejects absolute-URI violations for `EndpointUrl`.
 
@@ -180,16 +179,14 @@ All settings live under the `Kentico:NewsFeed` section in `appsettings.json`.
 Full example:
 
 ```json
-"Kentico": {
-  "NewsFeed": {
-    "EndpointUrl": "https://your-site.com/graphql/111e78a6-bbd7-4be0-b5bf-221416fae0ae",
-    "FeedItemId": "126c371f-0f79-40dd-85ee-5db6f3dd5212",
-    "BearerToken": "<your-bearer-token>",
-    "CacheDurationMinutes": 5,
-    "IncludePreviewItems": true,
-    "PreviewItemCount": 15,
-    "PreviewWindowMonths": 12
-  }
+"KenticoLabsNewsFeed": {
+  "EndpointUrl": "https://your-site.com/graphql/111e78a6-bbd7-4be0-b5bf-221416fae0ae",
+  "FeedItemId": "126c371f-0f79-40dd-85ee-5db6f3dd5212",
+  "BearerToken": "<your-bearer-token>",
+  "CacheDurationMinutes": 5,
+  "IncludePreviewItems": true,
+  "PreviewItemCount": 15,
+  "PreviewWindowMonths": 12
 }
 ```
 
@@ -201,7 +198,7 @@ The admin page is registered via Xperience's `UIApplication` assembly attribute.
 // Program.cs (or any file compiled into your application assembly)
 
 using Kentico.Xperience.Admin.Base;
-using Kentico.Xperience.NewsFeed.Admin;
+using Kentico.Xperience.Labs.NewsFeed.Admin;
 
 // Optional: create a new admin category to group the application under.
 [assembly: UICategory(
@@ -212,13 +209,13 @@ using Kentico.Xperience.NewsFeed.Admin;
 
 // Register the News Feed admin page.
 [assembly: UIApplication(
-    "Kentico.Xperience.NewsFeed.Admin.Application",           // unique application identifier
+    "MyApp.Admin.NewsFeed.Application",           // unique application identifier
     typeof(NewsFeedTemplatePage),                              // page class from the library
     "news",                                                    // URL slug for this page
     "News Feed",                                               // display name
     "MyApp.Admin.NewsFeed.Category",                          // parent category identifier
     Icons.Cup,                                                 // icon
-    "@kentico/xperience-integrations-news-feed-web-admin/NewsFeed")] // React module entry point
+    "@kentico/xperience-labs-news-feed-admin/NewsFeed")] // React module entry point
 ```
 
 You can place the application inside any existing category — the category identifier string just needs to match a registered `UICategory`.
@@ -236,24 +233,7 @@ Configure these through Xperience's standard role and permission management.
 
 ## Local development
 
-When running the Admin client locally (for example while working on the React UI), configure the dev proxy in `appsettings.json` so the Xperience admin loads the webpack dev server bundle instead of the embedded one:
-
-```json
-"CMSAdminClientModuleSettings": {
-  "kentico-xperience-integrations-news-feed-web-admin": {
-    "Mode": "Proxy",
-    "Port": 3030
-  }
-}
-```
-
-Start the webpack dev server from the `src/Kentico.Xperience.NewsFeed.Admin/Client` directory:
-
-```bash
-npm run start
-```
-
-The dev server listens on port `3030` by default (configured in `webpack.config.js`).
+To work on the admin client (the React UI) with the DancingGoat example, see [Contributing Setup](./Contributing-Setup.md).
 
 ## How the feed is displayed
 
@@ -268,3 +248,25 @@ The React layout (`NewsFeedTemplate`) displays:
 - A table-of-contents sidebar grouping items by month.
 - A scrollable list of news cards, each showing the heading, description (rich text), optional call-to-action link, tags, and published date.
 - A status bar showing when data was last retrieved and whether it came from cache.
+
+## Upgrading from Kentico.Xperience.NewsFeed
+
+Version 3.0.0 renames the packages to the Kentico Labs names and needs Xperience by Kentico 32.0.0 or newer. The last release under the old names, 2.0.0, marks them deprecated.
+
+1. Update Xperience by Kentico to 32.0.0 or newer.
+1. Replace the package references:
+
+   ```powershell
+   dotnet remove package Kentico.Xperience.NewsFeed.Admin
+   dotnet remove package Kentico.Xperience.NewsFeed
+   dotnet add package Kentico.Xperience.Labs.NewsFeed.Admin
+   ```
+
+1. Replace the namespaces in your code:
+   - `Kentico.Xperience.NewsFeed.Services` → `Kentico.Xperience.Labs.NewsFeed.Services`
+   - `Kentico.Xperience.NewsFeed.Admin` → `Kentico.Xperience.Labs.NewsFeed.Admin`
+   - `AddNewsFeed<T>()` moved from the `Microsoft.Extensions.DependencyInjection` namespace to `Kentico.Xperience.Labs.NewsFeed`: add `using Kentico.Xperience.Labs.NewsFeed;`
+1. Move your settings from the `Kentico:NewsFeed` section to a root `KenticoLabsNewsFeed` section. The setting names inside it did not change.
+1. In your `UIApplication` attribute, change the client template path from `@kentico/xperience-integrations-news-feed-web-admin/NewsFeed` to `@kentico/xperience-labs-news-feed-admin/NewsFeed`. You can keep your application identifier, slug, name, and category.
+1. If you use the admin client in `Proxy` mode, rename the `CMSAdminClientModuleSettings` key from `kentico-xperience-integrations-news-feed-web-admin` to `kentico-xperience-labs-news-feed-admin`.
+1. If your code names the HTTP client registered by `AddNewsFeed<T>()`, use `NewsFeedOptions.HttpClientName`; its value changed from `Kentico.NewsFeed` to `Kentico.Xperience.Labs.NewsFeed`.

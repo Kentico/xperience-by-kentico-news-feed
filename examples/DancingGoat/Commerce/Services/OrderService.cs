@@ -4,7 +4,6 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using CMS.Commerce;
-using CMS.DataEngine;
 
 using DancingGoat.Models;
 
@@ -15,16 +14,17 @@ namespace DancingGoat.Commerce;
 /// </summary>
 public sealed class OrderService
 {
-    private readonly IInfoProvider<ShippingMethodInfo> shippingMethodInfoProvider;
     private readonly IOrderCreationService<OrderData, DancingGoatPriceCalculationRequest, DancingGoatPriceCalculationResult, AddressDto> orderCreationService;
     private readonly OrderNumberGenerator orderNumberGenerator;
 
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="OrderService"/> class.
+    /// </summary>
     public OrderService(
-        IInfoProvider<ShippingMethodInfo> shippingMethodInfoProvider,
         IOrderCreationService<OrderData, DancingGoatPriceCalculationRequest, DancingGoatPriceCalculationResult, AddressDto> orderCreationService,
         OrderNumberGenerator orderNumberGenerator)
     {
-        this.shippingMethodInfoProvider = shippingMethodInfoProvider;
         this.orderCreationService = orderCreationService;
         this.orderNumberGenerator = orderNumberGenerator;
     }
@@ -33,19 +33,17 @@ public sealed class OrderService
     /// <summary>
     /// Creates an order based on the provided shopping cart and customer information.
     /// </summary>
+    /// <remarks>
+    /// The shipping and payment methods must be validated against the methods offered to the customer before calling this method.
+    /// The order creation rejects a method that does not exist or is disabled, but it accepts an order without them.
+    /// </remarks>
     /// <returns>Returns order number of newly create order.</returns>
     public async Task<int> CreateOrder(ShoppingCartDataModel shoppingCartData, CustomerViewModel customer, CustomerAddressViewModel billingAddress, ShippingAddressViewModel shippingAddress,
-        int memberId, string languageName, int paymentMethodId, int shippingMethodId, decimal expectedShippingPrice, CancellationToken cancellationToken)
+        int memberId, string languageName, int paymentMethodId, int shippingMethodId, CancellationToken cancellationToken)
     {
-        var shipping = (await shippingMethodInfoProvider.GetAsync(shippingMethodId, cancellationToken));
-
-        if (shipping == null)
+        if (shippingMethodId <= 0 || paymentMethodId <= 0)
         {
-            throw new InvalidOperationException("Invalid shipping method.");
-        }
-        if (expectedShippingPrice < shipping.ShippingMethodPrice)
-        {
-            throw new InvalidOperationException("Different shipping price than expected by the customer.");
+            throw new InvalidOperationException("Shipping and payment methods are required.");
         }
 
         var orderData = new OrderData()
@@ -62,6 +60,12 @@ public sealed class OrderService
             ShippingMethodId = shippingMethodId,
             OrderNumber = await orderNumberGenerator.GenerateOrderNumber(cancellationToken),
             CouponCodes = shoppingCartData.CouponCodes,
+            FreeGiftItems = [.. shoppingCartData.FreeGiftClaims.Select(freeGiftClaim => new OrderFreeGiftItem
+            {
+                PromotionID = freeGiftClaim.PromotionId,
+                ProductIdentifier = freeGiftClaim.ProductIdentifier,
+                Quantity = 1
+            })],
             LanguageName = languageName
         };
 

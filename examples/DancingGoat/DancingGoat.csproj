@@ -2,16 +2,10 @@
   <PropertyGroup>
     <TargetFramework Condition="'$(TargetFramework)' == ''">net10.0</TargetFramework>
     <RootNamespace>DancingGoat</RootNamespace>
-    <UserSecretsId>79c858af-5444-4954-8d08-6592a961e82a</UserSecretsId>
+    <UserSecretsId>7a7f6378-af5e-4499-ac02-668a96ff5071</UserSecretsId>
     <SeparatedAdmin Condition="'$(SeparatedAdmin)' == ''">false</SeparatedAdmin>
     <NoWarn>$(NoWarn);KXE0004;KXE0006</NoWarn>
-    <HotChocolateImplicitUsings>disable</HotChocolateImplicitUsings>
-    <Nullable>annotations</Nullable>
-    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
   </PropertyGroup>
-  <ItemGroup>
-    <None Remove="App_Data\CMSModules\WebFarm\webfarm.sync" />
-  </ItemGroup>
   <ItemGroup>
     <Content Include="assets\**">
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
@@ -25,13 +19,14 @@
     <DefineConstants>$(DefineConstants);SEPARATED_ADMIN</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="kentico.xperience.admin" Condition="'$(SeparatedAdmin)' == 'false'" />
-    <PackageReference Include="kentico.xperience.azurestorage" />
-    <PackageReference Include="kentico.xperience.imageprocessing" />
-    <PackageReference Include="kentico.xperience.mjml" />
-    <PackageReference Include="kentico.xperience.webapp" />
+    <ProjectReference Include="..\..\src\Kentico.Xperience.Labs.NewsFeed\Kentico.Xperience.Labs.NewsFeed.csproj" />
+    <ProjectReference Include="..\..\src\Kentico.Xperience.Labs.NewsFeed.Admin\Kentico.Xperience.Labs.NewsFeed.Admin.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Kentico.Xperience.NewsFeed.Admin\Kentico.Xperience.NewsFeed.Admin.csproj" />
+    <PackageReference Include="kentico.xperience.admin" Condition="'$(SeparatedAdmin)' == 'false'" />
+    <PackageReference Include="kentico.xperience.azurestorage" />
+    <PackageReference Include="kentico.xperience.managementapi" Condition="'$(SeparatedAdmin)' == 'false'" />
+    <PackageReference Include="kentico.xperience.mjml" />
+    <PackageReference Include="kentico.xperience.webapp" />
   </ItemGroup>
 </Project>
