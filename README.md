@@ -1,16 +1,12 @@
 # Xperience by Kentico Labs: News Feed
 
-[![Kentico Labs](https://img.shields.io/badge/Kentico_Labs-grey?labelColor=orange&logo=data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ic3ZnLWljb24iIHN0eWxlPSJ3aWR0aDogMWVtOyBoZWlnaHQ6IDFlbTt2ZXJ0aWNhbC1hbGlnbjogbWlkZGxlO2ZpbGw6IGN1cnJlbnRDb2xvcjtvdmVyZmxvdzogaGlkZGVuOyIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik05NTYuMjg4IDgwNC40OEw2NDAgMjc3LjQ0VjY0aDMyYzE3LjYgMCAzMi0xNC40IDMyLTMycy0xNC40LTMyLTMyLTMyaC0zMjBjLTE3LjYgMC0zMiAxNC40LTMyIDMyczE0LjQgMzIgMzIgMzJIMzg0djIxMy40NEw2Ny43MTIgODA0LjQ4Qy00LjczNiA5MjUuMTg0IDUxLjIgMTAyNCAxOTIgMTAyNGg2NDBjMTQwLjggMCAxOTYuNzM2LTk4Ljc1MiAxMjQuMjg4LTIxOS41MnpNMjQxLjAyNCA2NDBMNDQ4IDI5NS4wNFY2NGgxMjh2MjMxLjA0TDc4Mi45NzYgNjQwSDI0MS4wMjR6IiAgLz48L3N2Zz4=)](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support) [![CI: Build and Test](https://github.com/Kentico/xperience-by-kentico-news-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/Kentico/xperience-by-kentico-news-feed/actions/workflows/ci.yml)
+[![Kentico Labs](https://img.shields.io/badge/Kentico_Labs-grey?labelColor=orange&logo=data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ic3ZnLWljb24iIHN0eWxlPSJ3aWR0aDogMWVtOyBoZWlnaHQ6IDFlbTt2ZXJ0aWNhbC1hbGlnbjogbWlkZGxlO2ZpbGw6IGN1cnJlbnRDb2xvcjtvdmVyZmxvdzogaGlkZGVuOyIgdmlld0JveD0iMCAwIDEwMjQgMTAyNCIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Ik05NTYuMjg4IDgwNC40OEw2NDAgMjc3LjQ0VjY0aDMyYzE3LjYgMCAzMi0xNC40IDMyLTMycy0xNC40LTMyLTMyLTMyaC0zMjBjLTE3LjYgMC0zMiAxNC40LTMyIDMyczE0LjQgMzIgMzIgMzJIMzg0djIxMy40NEw2Ny43MTIgODA0LjQ4Qy00LjczNiA5MjUuMTg0IDUxLjIgMTAyNCAxOTIgMTAyNGg2NDBjMTQwLjggMCAxOTYuNzM2LTk4Ljc1MiAxMjQuMjg4LTIxOS41MnpNMjQxLjAyNCA2NDBMNDQ4IDI5NS4wNFY2NGgxMjh2MjMxLjA0TDc4Mi45NzYgNjQwSDI0MS4wMjR6IiAgLz48L3N2Zz4=)](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support)
+[![CI: Build and Test](https://github.com/Kentico/xperience-by-kentico-news-feed/actions/workflows/ci.yml/badge.svg)](https://github.com/Kentico/xperience-by-kentico-news-feed/actions/workflows/ci.yml)
 
-| Package                          | NuGet                                                                                                                                                                                       |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kentico.Xperience.NewsFeed       | [![Kentico.Xperience.NewsFeed - NuGet Package](https://img.shields.io/nuget/v/Kentico.Xperience.NewsFeed.svg)](https://www.nuget.org/packages/Kentico.Xperience.NewsFeed)                   |
-| Kentico.Xperience.NewsFeed.Admin | [![Kentico.Xperience.NewsFeed.Admin - NuGet Package](https://img.shields.io/nuget/v/Kentico.Xperience.NewsFeed.Admin.svg)](https://www.nuget.org/packages/Kentico.Xperience.NewsFeed.Admin) |
-
-> [!WARNING]
-> These package IDs are deprecated and 2.0.0 is the final release under them. Future releases ship as `Kentico.Xperience.Labs.NewsFeed` and `Kentico.Xperience.Labs.NewsFeed.Admin` (namespace `Kentico.Xperience.Labs.NewsFeed`). See [releases](https://github.com/Kentico/xperience-by-kentico-news-feed/releases).
->
-> Run `dotnet list package` or search your project files for `Kentico.Xperience.NewsFeed` to find old references. Suppress warning `KXNF0001` until you migrate, if needed.
+| Package                                     | NuGet                                                                                                                                                                                                         |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kentico.Xperience.Labs.NewsFeed             | [![Kentico.Xperience.Labs.NewsFeed - NuGet Package](https://img.shields.io/nuget/v/Kentico.Xperience.Labs.NewsFeed.svg)](https://www.nuget.org/packages/Kentico.Xperience.Labs.NewsFeed)                         |
+| Kentico.Xperience.Labs.NewsFeed.Admin       | [![Kentico.Xperience.Labs.NewsFeed.Admin - NuGet Package](https://img.shields.io/nuget/v/Kentico.Xperience.Labs.NewsFeed.Admin.svg)](https://www.nuget.org/packages/Kentico.Xperience.Labs.NewsFeed.Admin)       |
 
 ## Description
 
@@ -18,9 +14,18 @@ An experimental integration to deliver news directly into the Xperience administ
 
 This project is an example of using [headless channels and content in Xperience by Kentico](https://docs.kentico.com/x/xIWOD) to drive experiences and messaging into channels that were traditionally difficult to reach, while keeping the marketer in control of what's delivered. Contrast this with technologies like RSS feeds or developer-designed HTTP APIs - both of which are often data dumps or based on business rules that aren't very flexible.
 
+Example uses:
+
 - An always up to date list of news about Xperience by Kentico for customers and partners.
 - News and insights from a digital agency, delivered into their client's Xperience projects.
-- Internal "intranet"-style company updates and news
+- Internal "intranet"-style company updates and news.
+
+The library adds an administration page that shows a news feed. You supply the feed data by implementing `INewsFeedService`. The DancingGoat example in this repository reads the feed from an Xperience headless channel with GraphQL.
+
+Limitations:
+
+- The library does not fetch feed data itself; you write the `INewsFeedService` implementation (the DancingGoat example is a starting point).
+- The page shows one feed. Each site registers the page once, with its own name, category, and icon.
 
 ## Screenshots
 
@@ -34,10 +39,10 @@ This project is an example of using [headless channels and content in Xperience 
 
 ### Library Version Matrix
 
-| Xperience Version | Library Version |
-| ----------------- | --------------- |
-| >= 31.2.1         | 2.0.0 (final)   |
-| >= 31.2.1         | 1.0.0           |
+| Xperience Version | Library Version                                                      |
+| ----------------- | -------------------------------------------------------------------- |
+| >= 32.0.0         | 3.0.0 (`Kentico.Xperience.Labs.NewsFeed*` packages)                  |
+| >= 31.2.1         | 1.0.0 - 2.0.0 (`Kentico.Xperience.NewsFeed*` packages, deprecated)   |
 
 ### Dependencies
 
@@ -46,75 +51,74 @@ This project is an example of using [headless channels and content in Xperience 
 
 ### Other requirements
 
-This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The demo project included in this repository includes an example headless channel and headless item for a news feed.
+This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository includes a headless channel and a headless item for a news feed.
 
 ## Package Installation
 
 Add the package to your application using the .NET CLI
 
 ```powershell
-dotnet add package Kentico.Xperience.NewsFeed.Admin
+dotnet add package Kentico.Xperience.Labs.NewsFeed.Admin
 ```
+
+The `.Admin` package depends on the core package, `Kentico.Xperience.Labs.NewsFeed`, which has the service contracts and registration.
 
 ## Quick Start
 
-Use these minimal steps to get the integration running. For a full walkthrough and deeper customization, use [Usage Guide](./docs/Usage-Guide.md).
+1. Implement `INewsFeedService`. A working example is [examples/DancingGoat/Services/NewsFeedGraphqlService.cs](./examples/DancingGoat/Services/NewsFeedGraphqlService.cs).
 
-1. Register News Feed services in your app startup.
-
-   Use [examples/DancingGoat/Program.cs](examples/DancingGoat/Program.cs) as reference and add:
+1. Register the services in `Program.cs`:
 
    ```csharp
-   using Kentico.Xperience.NewsFeed;
-   using Kentico.Xperience.NewsFeed.Admin;
+   using Kentico.Xperience.Labs.NewsFeed;
 
-   builder.Services.AddNewsFeed<NewsFeedGraphqlService>(builder.Configuration);
+   builder.Services.AddNewsFeed<YourNewsFeedService>(builder.Configuration);
    ```
 
-1. Configure the `Kentico:NewsFeed` section in your `appsettings.json`.
-
-   Use [examples/DancingGoat/appsettings.json](examples/DancingGoat/appsettings.json) as reference:
+1. Add the `KenticoLabsNewsFeed` section to `appsettings.json`:
 
    ```json
-   "Kentico": {
-     "NewsFeed": {
-       "EndpointUrl": "https://<your-headless-endpoint>/graphql/<channel-guid>",
-       "FeedItemId": "<headless-item-guid>",
-       "BearerToken": "<bearer-token>",
-       "CacheDurationMinutes": 5
-     }
+   "KenticoLabsNewsFeed": {
+     "EndpointUrl": "https://<your-headless-endpoint>/graphql/<channel-guid>",
+     "FeedItemId": "<headless-item-guid>",
+     "BearerToken": "<headless-api-key>",
+     "CacheDurationMinutes": 5
    }
    ```
 
-1. Register the admin page application attribute.
-
-   Use [examples/DancingGoat/Program.cs](examples/DancingGoat/Program.cs) as reference:
+1. Register the admin application (for example in `Program.cs`):
 
    ```csharp
-   [assembly: UICategory(
-       "DancingGoat.Admin.NewsFeed.Category",
-       "Dancing Goat",
-       Icons.Cup,
-       100)]
+   using Kentico.Xperience.Admin.Base;
+   using Kentico.Xperience.Labs.NewsFeed.Admin;
+
+   [assembly: UICategory("MyApp.Admin.NewsFeed.Category", "My Application", Icons.Cup, 100)]
    [assembly: UIApplication(
-       "Kentico.Xperience.NewsFeed.Admin.Application",
+       "MyApp.Admin.NewsFeed.Application",
        typeof(NewsFeedTemplatePage),
-       "<page-slug>",
+       "news",
        "News Feed",
-       "DancingGoat.Admin.NewsFeed.Category",
+       "MyApp.Admin.NewsFeed.Category",
        Icons.Cup,
-       "@kentico/xperience-integrations-news-feed-web-admin/NewsFeed")]
+       "@kentico/xperience-labs-news-feed-admin/NewsFeed")]
    ```
 
-   Registering these in your own application gives you full control over how they are presented.
+1. Run the application, sign in to the administration, and open the **News Feed** application.
 
-1. Implement and register an `INewsFeedService`.
+## Upgrading from Kentico.Xperience.NewsFeed
 
-   A working example is available in [examples/DancingGoat/Services/NewsFeedGraphqlService.cs](examples/DancingGoat/Services/NewsFeedGraphqlService.cs).
+Version 3.0.0 moves the library to Kentico Labs names. It is a breaking change:
 
-1. Run your application and open Xperience admin.
+| What                        | Before (1.x, 2.0.0)                                            | Now (3.0.0)                                         |
+| --------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
+| NuGet packages              | `Kentico.Xperience.NewsFeed`, `Kentico.Xperience.NewsFeed.Admin` | `Kentico.Xperience.Labs.NewsFeed`, `Kentico.Xperience.Labs.NewsFeed.Admin` |
+| Namespaces                  | `Kentico.Xperience.NewsFeed.*`                                 | `Kentico.Xperience.Labs.NewsFeed.*`                 |
+| `AddNewsFeed<T>()` namespace | `Microsoft.Extensions.DependencyInjection`                    | `Kentico.Xperience.Labs.NewsFeed`                   |
+| Configuration section       | `Kentico:NewsFeed`                                             | `KenticoLabsNewsFeed`                               |
+| Admin client template path  | `@kentico/xperience-integrations-news-feed-web-admin/NewsFeed` | `@kentico/xperience-labs-news-feed-admin/NewsFeed`  |
+| Minimum Xperience version   | 31.2.1                                                         | 32.0.0                                              |
 
-   Navigate to the registered "News Feed" application page and confirm feed items are loaded.
+See [Upgrading from Kentico.Xperience.NewsFeed](./docs/Usage-Guide.md#upgrading-from-kenticoxperiencenewsfeed) for the steps.
 
 ## Full Instructions
 
@@ -136,6 +140,6 @@ Distributed under the MIT License. See [`LICENSE.md`](./LICENSE.md) for more inf
 
 This project has **Kentico Labs limited support**.
 
-See [`SUPPORT.md`](https://github.com/Kentico/.github/blob/main/SUPPORT.md#full-support) for more information.
+See [`SUPPORT.md`](https://github.com/Kentico/.github/blob/main/SUPPORT.md#labs-limited-support) for more information.
 
 For any security issues see [`SECURITY.md`](https://github.com/Kentico/.github/blob/main/SECURITY.md).

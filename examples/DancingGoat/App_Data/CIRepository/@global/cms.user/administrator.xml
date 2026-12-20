@@ -11,8 +11,8 @@
   <UserIsPendingRegistration>False</UserIsPendingRegistration>
   <UserName>administrator</UserName>
   <UserPassword>
-    <![CDATA[AQAAAAIAAYagAAAAEOAnrwklW/SpAFHBElGqAKZAFvwMOgjPvtHi/uPM59afOPVcYjatqyFmt4Wq4b8GYQ==]]>
+    <![CDATA[AQAAAAIAAYagAAAAENWvNx4ti3wlccmYNry1AMXzdLNyFB2ROnEsIGpno28naCFgPJtnW5iLOiQq7VPbtA==]]>
   </UserPassword>
-  <UserPasswordLastChanged>2026-03-11 01:19:52Z</UserPasswordLastChanged>
-  <UserSecurityStamp>79ab160e-cacb-4ed7-9a0e-1dbc8af41ca6</UserSecurityStamp>
+  <UserPasswordLastChanged>2026-11-16 16:52:06Z</UserPasswordLastChanged>
+  <UserSecurityStamp>ae69d2a6-154a-4d7e-ad57-845c497ad14a</UserSecurityStamp>
 </cms.user>

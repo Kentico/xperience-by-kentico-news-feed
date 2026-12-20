@@ -37,21 +37,21 @@ Build a project-consistent Xperience admin application page that loads a hardcod
 
 **Relevant files**
 
-- `src/Kentico.Xperience.NewsFeed.Admin/AcmeWebAdminModule.cs` - Rename module/category/client registration to NewsFeed-consistent identifiers.
-- `src/Kentico.Xperience.NewsFeed.Admin/Kentico.Xperience.NewsFeed.Admin.csproj` - Align `AdminOrgName` and client module identity with final naming.
-- `src/Kentico.Xperience.NewsFeed.Admin/UIPages/CustomTemplate/CustomTemplate.cs` - Replace or retire demo page pattern; reference for current `Page<TClientProperties>` wiring.
-- `src/Kentico.Xperience.NewsFeed.Admin/UIPages/` (new NewsFeed folder/files) - New application page, child page, client properties, commands.
-- `src/Kentico.Xperience.NewsFeed.Admin/Services/` (new) - GraphQL retrieval + caching service and response models.
-- `src/Kentico.Xperience.NewsFeed.Admin/Client/webpack.config.js` - Confirm org/project mapping matches backend module registration.
-- `src/Kentico.Xperience.NewsFeed.Admin/Client/src/entry.tsx` - Export new layout/component templates.
-- `src/Kentico.Xperience.NewsFeed.Admin/Client/src/globals.css` - Extend/adjust brand-aligned tokens and content styling constraints.
-- `src/Kentico.Xperience.NewsFeed.Admin/Client/src/layouts/` (new) - Main NewsFeed layout template.
-- `src/Kentico.Xperience.NewsFeed.Admin/Client/src/components/` (new) - News list/card/rich-text presentation components.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/AcmeWebAdminModule.cs` - Rename module/category/client registration to NewsFeed-consistent identifiers.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Kentico.Xperience.Labs.NewsFeed.Admin.csproj` - Align `AdminOrgName` and client module identity with final naming.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/UIPages/CustomTemplate/CustomTemplate.cs` - Replace or retire demo page pattern; reference for current `Page<TClientProperties>` wiring.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/UIPages/` (new NewsFeed folder/files) - New application page, child page, client properties, commands.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Services/` (new) - GraphQL retrieval + caching service and response models.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Client/webpack.config.js` - Confirm org/project mapping matches backend module registration.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Client/src/entry.tsx` - Export new layout/component templates.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Client/src/globals.css` - Extend/adjust brand-aligned tokens and content styling constraints.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Client/src/layouts/` (new) - Main NewsFeed layout template.
+- `src/Kentico.Xperience.Labs.NewsFeed.Admin/Client/src/components/` (new) - News list/card/rich-text presentation components.
 - `.agent-resources/admin-ui/schema.graphql` - Source schema for query field names and DTO mapping.
 
 **Verification**
 
-1. Run client lint/build in `src/Kentico.Xperience.NewsFeed.Admin/Client` (`npm run lint`, `npm run build`) and confirm no TS/ESLint violations.
+1. Run client lint/build in `src/Kentico.Xperience.Labs.NewsFeed.Admin/Client` (`npm run lint`, `npm run build`) and confirm no TS/ESLint violations.
 1. Run solution build (`dotnet build`) and verify admin project compiles cleanly.
 1. In Xperience admin, open News Feed page and verify feed title/description + list items are rendered from GraphQL response.
 1. Confirm cache behavior: first request hits endpoint, repeated requests inside 5 minutes use cache, refresh command invalidates/refreshes.

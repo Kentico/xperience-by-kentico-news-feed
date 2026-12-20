@@ -13,6 +13,7 @@
   <ContentItemCommonDataFirstPublishedWhen>2025-02-04 14:08:37Z</ContentItemCommonDataFirstPublishedWhen>
   <ContentItemCommonDataGUID>c5d75fd3-9da6-47d9-bbc8-f31874426fec</ContentItemCommonDataGUID>
   <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
   <ContentItemCommonDataLastPublishedWhen>2025-09-11 07:38:56Z</ContentItemCommonDataLastPublishedWhen>
   <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
   <ProductFieldCategory>
@@ -26,6 +27,9 @@
   </ProductFieldImage>
   <ProductFieldName>Porlex Tall Ceramic Burr Grinder</ProductFieldName>
   <ProductFieldPrice>32.9</ProductFieldPrice>
+  <ProductFieldTags>
+    <![CDATA[[{"Identifier":"9eb035ac-728a-4236-a2c6-51e0ed4ba07a"}]]]>
+  </ProductFieldTags>
   <ProductSKUCode>ACC-PRX-TALL</ProductSKUCode>
   <ContentItemReferences>
     <cms.contentitemreference>

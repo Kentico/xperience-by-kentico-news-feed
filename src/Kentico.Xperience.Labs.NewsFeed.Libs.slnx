@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Kentico.Xperience.Labs.NewsFeed.Admin/Kentico.Xperience.Labs.NewsFeed.Admin.csproj" />
+  <Project Path="Kentico.Xperience.Labs.NewsFeed/Kentico.Xperience.Labs.NewsFeed.csproj" />
+</Solution>

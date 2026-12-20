@@ -12,11 +12,17 @@
   </ContentItemCommonDataContentLanguageID>
   <ContentItemCommonDataGUID>bdc3219d-88d6-4d8b-b6ac-a18243794bb5</ContentItemCommonDataGUID>
   <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
   <ContentItemCommonDataVersionStatus>0</ContentItemCommonDataVersionStatus>
   <ContentItemCommonDataVisualBuilderTemplateConfiguration>
-    <![CDATA[{"identifier":"DancingGoat.Article","properties":null,"fieldIdentifiers":null}]]>
+<![CDATA[
+{
+  "identifier": "DancingGoat.Article",
+  "properties": null,
+  "fieldIdentifiers": null
+}
+]]>
   </ContentItemCommonDataVisualBuilderTemplateConfiguration>
-  <SEOFieldsAllowSearchIndexing>True</SEOFieldsAllowSearchIndexing>
   <SEOFieldsDescription>
     <![CDATA[Robusta coffee, long overshadowed by Arabica, is being rediscovered for its bold flavor and resilience, with high-quality varieties now earning recognition among the world’s finest.]]>
   </SEOFieldsDescription>

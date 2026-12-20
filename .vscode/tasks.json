@@ -4,11 +4,27 @@
     {
       "type": "npm",
       "script": "install",
-      "path": "src/Kentico.Xperience.NewsFeed.Admin/Client",
+      "path": "src/Kentico.Xperience.Labs.NewsFeed.Admin/Client",
       "group": "build",
       "problemMatcher": [],
-      "label": "npm: install - Admin/Client",
+      "label": "npm: install - admin client",
       "detail": "install dependencies from package"
+    },
+    {
+      "type": "npm",
+      "script": "lint",
+      "path": "src/Kentico.Xperience.Labs.NewsFeed.Admin/Client",
+      "problemMatcher": ["$eslint-stylish"],
+      "label": "npm: lint - admin client",
+      "detail": "eslint --max-warnings=0"
+    },
+    {
+      "type": "npm",
+      "script": "format",
+      "path": "src/Kentico.Xperience.Labs.NewsFeed.Admin/Client",
+      "problemMatcher": [],
+      "label": "npm: format - admin client",
+      "detail": "prettier --write ."
     },
     {
       "type": "dotnet",
@@ -22,9 +38,7 @@
       "command": "dotnet",
       "args": [
         "format",
-        "Kentico.Xperience.NewsFeed.slnx",
-        "--exclude",
-        "./examples/**"
+        "Kentico.Xperience.Labs.NewsFeed.slnx"
       ],
       "problemMatcher": ["$msCompile"],
       "group": "none",
@@ -40,19 +54,28 @@
     {
       "type": "npm",
       "script": "build",
-      "path": "src/Kentico.Xperience.NewsFeed.Admin/Client",
+      "path": "src/Kentico.Xperience.Labs.NewsFeed.Admin/Client",
       "group": "build",
       "problemMatcher": [],
-      "label": "npm: build - Admin/Client",
-      "detail": "npm run build"
+      "label": "npm: build - admin client",
+      "detail": "webpack --mode=production"
+    },
+    {
+      "type": "npm",
+      "script": "build:dev",
+      "path": "src/Kentico.Xperience.Labs.NewsFeed.Admin/Client",
+      "group": "build",
+      "problemMatcher": [],
+      "label": "npm: build:dev - admin client",
+      "detail": "webpack --mode=development"
     },
     {
       "type": "npm",
       "script": "start",
-      "path": "src/Kentico.Xperience.NewsFeed.Admin/Client",
+      "path": "src/Kentico.Xperience.Labs.NewsFeed.Admin/Client",
       "problemMatcher": [],
-      "label": "npm: watch - Admin/Client",
-      "detail": "npm run start"
+      "label": "npm: watch - admin client",
+      "detail": "webpack serve --mode development"
     },
     {
       "label": "dotnet: watch DancingGoat",

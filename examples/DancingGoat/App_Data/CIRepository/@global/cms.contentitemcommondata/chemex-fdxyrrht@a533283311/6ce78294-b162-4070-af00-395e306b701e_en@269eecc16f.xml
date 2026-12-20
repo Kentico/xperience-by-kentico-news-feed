@@ -13,6 +13,7 @@
   <ContentItemCommonDataFirstPublishedWhen>2025-02-04 14:09:40Z</ContentItemCommonDataFirstPublishedWhen>
   <ContentItemCommonDataGUID>6ce78294-b162-4070-af00-395e306b701e</ContentItemCommonDataGUID>
   <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
   <ContentItemCommonDataLastPublishedWhen>2025-09-11 07:38:12Z</ContentItemCommonDataLastPublishedWhen>
   <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
   <ProductFieldCategory>
@@ -26,6 +27,9 @@
   </ProductFieldImage>
   <ProductFieldName>Chemex</ProductFieldName>
   <ProductFieldPrice>49.9</ProductFieldPrice>
+  <ProductFieldTags>
+    <![CDATA[[{"Identifier":"9eb035ac-728a-4236-a2c6-51e0ed4ba07a"}]]]>
+  </ProductFieldTags>
   <ProductManufacturerTag>
     <![CDATA[[{"Identifier":"8eee6d28-ef4d-4ef7-90c1-c984ca76b0e7"}]]]>
   </ProductManufacturerTag>
