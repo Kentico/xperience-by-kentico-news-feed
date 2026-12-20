@@ -1,3 +1,4 @@
+using Kentico.Xperience.NewsFeed;
 using Kentico.Xperience.NewsFeed.Services;
 
 using Microsoft.Extensions.Configuration;
@@ -6,6 +7,7 @@ namespace Microsoft.Extensions.DependencyInjection;
 
 public static class NewsFeedServiceCollectionExtensions
 {
+    [Obsolete(DeprecationMessages.PackageRenamed, DiagnosticId = DeprecationMessages.DiagnosticId, UrlFormat = DeprecationMessages.Url)]
     public static IServiceCollection AddNewsFeed<TNewsFeedService>(
         this IServiceCollection services,
         IConfiguration configuration)

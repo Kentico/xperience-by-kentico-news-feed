@@ -5,7 +5,7 @@
     <Authors>$(Company)</Authors>
     <Copyright>Copyright © $(Company) $([System.DateTime]::Now.Year)</Copyright>
     <Trademark>$(Company)™</Trademark>
-    <VersionPrefix>1.0.1</VersionPrefix>
+    <VersionPrefix>2.0.0</VersionPrefix>
     <VersionSuffix></VersionSuffix>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
 
@@ -29,7 +29,8 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <CopyDocumentationFilesFromPackages>true</CopyDocumentationFilesFromPackages>
     <CopyDebugSymbolFilesFromPackages>true</CopyDebugSymbolFilesFromPackages>
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- KXNF0001, S1133: deprecation of old package IDs. Remove when packages are renamed. -->
+    <NoWarn>$(NoWarn);1591;KXNF0001;S1133</NoWarn>
     <RootNamespace>Kentico.Xperience.NewsFeed</RootNamespace>
 
     <!-- Set to false to manually control embedded assets in the assembly -->

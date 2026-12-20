@@ -67,9 +67,9 @@
       },
       "Microsoft.AspNetCore.App.Internal.Assets": {
         "type": "Direct",
-        "requested": "[10.0.4, )",
-        "resolved": "10.0.4",
-        "contentHash": "M942X5Vy726SlvFBuoAC4cDczEMlPAFt1mmyFlrkw/QcpdVwVU0DkF4P9JabxX6eWNm9RvaYZHe25FN7oXoxpQ=="
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "DPMkjlJejSekXu0ytgotw4WJIEY4hfBAoFuj/sGHTRCEKLwAs/vLKx0KXyP7Id4f2Bek7hbOmdzDgyNiEQbR2A=="
       },
       "SonarAnalyzer.CSharp": {
         "type": "Direct",
@@ -894,7 +894,7 @@
       "kentico.xperience.newsfeed.admin": {
         "type": "Project",
         "dependencies": {
-          "Kentico.Xperience.NewsFeed": "[1.0.0-prerelease-1, )",
+          "Kentico.Xperience.NewsFeed": "[2.0.0, )",
           "kentico.xperience.admin": "[31.2.1, )"
         }
       }
