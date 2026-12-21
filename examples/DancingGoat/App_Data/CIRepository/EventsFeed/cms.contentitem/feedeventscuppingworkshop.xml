@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemChannelID>
+    <CodeName>EventsFeed</CodeName>
+    <GUID>ad60a795-130f-49d2-b914-4e286c46e3ec</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </ContentItemChannelID>
+  <ContentItemContentTypeID>
+    <CodeName>DancingGoat.FeedItem</CodeName>
+    <GUID>c39b4f8e-cfc7-4d8d-ad29-91e9f0fd9bf4</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>9ae4cce1-0bb4-44aa-ad0c-00f57874f040</ContentItemGUID>
+  <ContentItemIsReusable>False</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>FeedEventsCuppingWorkshop</ContentItemName>
+</cms.contentitem>

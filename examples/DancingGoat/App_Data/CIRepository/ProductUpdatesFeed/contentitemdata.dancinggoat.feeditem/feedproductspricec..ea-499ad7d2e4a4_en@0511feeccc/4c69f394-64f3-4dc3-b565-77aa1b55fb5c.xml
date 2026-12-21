@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>a2842213-11ee-4040-88ea-499ad7d2e4a4</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedProductsPriceChange</CodeName>
+      <GUID>e9d42181-ea85-4f55-8205-cd8a0ae676f8</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>4c69f394-64f3-4dc3-b565-77aa1b55fb5c</ContentItemDataGUID>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Some coffee prices change on January 1. Subscriptions keep their current price for three months.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTitle>Price changes in January</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

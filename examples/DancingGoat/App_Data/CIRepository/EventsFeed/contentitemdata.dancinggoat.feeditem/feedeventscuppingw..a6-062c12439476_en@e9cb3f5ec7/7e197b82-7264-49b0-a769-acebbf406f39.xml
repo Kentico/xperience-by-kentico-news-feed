@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>9acb39b0-f240-4a2f-bca6-062c12439476</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedEventsCuppingWorkshop</CodeName>
+      <GUID>9ae4cce1-0bb4-44aa-ad0c-00f57874f040</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>7e197b82-7264-49b0-a769-acebbf406f39</ContentItemDataGUID>
+  <FeedItemCTALabel>About roasts</FeedItemCTALabel>
+  <FeedItemCTAPage>
+    <![CDATA[[{"Identifier":"d5d28908-d403-4f6d-ab5a-d7758b43dbf2"}]]]>
+  </FeedItemCTAPage>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"b8117d96-dfb3-474d-ad27-c3b0d3bd26db"}]]]>
+  </FeedItemImage>
+  <FeedItemPublishedDate>2026-12-10 21:00:00Z</FeedItemPublishedDate>
+  <FeedItemRelatedContent>
+    <![CDATA[[{"Identifier":"febf0de7-f6d2-49c2-96ae-983c63ad8bad"},{"Identifier":"d58c0fea-a530-46b7-a552-0bea6960025e"}]]]>
+  </FeedItemRelatedContent>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Learn to taste coffee like a roaster. Seats are limited to twelve people.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"2d8d8a5f-f156-4191-9349-0cdb4230cf85"},{"Identifier":"f4cca83d-7ab6-41ce-bd30-32dc4beabbfb"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>Cupping workshop in Boston</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

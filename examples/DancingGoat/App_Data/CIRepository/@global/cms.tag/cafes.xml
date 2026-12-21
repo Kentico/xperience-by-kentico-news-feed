@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.tag>
+  <TagGUID>d4f57f6a-5ce4-4d78-b921-4b1ee9df1473</TagGUID>
+  <TagMetadata />
+  <TagName>Cafes</TagName>
+  <TagOrder>4</TagOrder>
+  <TagTaxonomyID>
+    <CodeName>FeedTopics</CodeName>
+    <GUID>5347f9b8-56dc-4094-b70a-9133af0f2e39</GUID>
+    <ObjectType>cms.taxonomy</ObjectType>
+  </TagTaxonomyID>
+  <TagTitle>
+    <![CDATA[Cafés]]>
+  </TagTitle>
+</cms.tag>

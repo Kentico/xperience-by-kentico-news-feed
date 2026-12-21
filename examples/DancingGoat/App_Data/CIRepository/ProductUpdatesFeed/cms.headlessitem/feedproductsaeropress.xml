@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedProductsAeroPress</CodeName>
+    <GUID>a0e5a64c-a10b-43ce-b0f7-f98dd8af2471</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>f04a688c-4f9c-451d-bb19-54746d04f7fe</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>8b049f5a-ca87-4d12-a25f-0b0754072450</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>ProductUpdatesFeed</CodeName>
+      <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedProductsAeroPress</HeadlessItemName>
+</cms.headlessitem>

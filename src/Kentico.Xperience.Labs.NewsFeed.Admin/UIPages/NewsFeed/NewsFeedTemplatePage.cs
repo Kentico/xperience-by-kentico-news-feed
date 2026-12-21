@@ -13,32 +13,47 @@ public class NewsFeedTemplatePage(INewsFeedService newsFeedService) : Page<NewsF
     public override Task<NewsFeedTemplateProperties> ConfigureTemplateProperties(NewsFeedTemplateProperties properties) =>
         Task.FromResult(properties);
 
+    // Slice 3 adds the feed switch; until then the page shows the first registered feed
     [PageCommand(Permission = SystemPermissions.VIEW)]
     public async Task<ICommandResponse<NewsFeedTemplateProperties>> LoadFeed(CancellationToken cancellationToken)
     {
-        var result = await newsFeedService.GetFeedAsync(forceRefresh: false, cancellationToken);
-        var props = BuildTemplateProperties(result);
-        var commandResponse = ResponseFrom(props);
+        var result = await newsFeedService.GetFeedAsync(newsFeedService.FeedNames[0], forceRefresh: false, cancellationToken);
 
-        return result.IsSuccess
-            ? commandResponse
-            : commandResponse.AddErrorMessage(props.StatusMessage);
+        return AddStatusMessage(ResponseFrom(BuildTemplateProperties(result)), result, successMessage: null);
     }
 
     [PageCommand(Permission = SystemPermissions.UPDATE)]
     public async Task<ICommandResponse<NewsFeedTemplateProperties>> RefreshFeed(CancellationToken cancellationToken)
     {
-        var result = await newsFeedService.GetFeedAsync(forceRefresh: true, cancellationToken);
-        var response = BuildTemplateProperties(result);
+        var result = await newsFeedService.GetFeedAsync(newsFeedService.FeedNames[0], forceRefresh: true, cancellationToken);
 
-        var commandResponse = ResponseFrom(response);
+        return AddStatusMessage(ResponseFrom(BuildTemplateProperties(result)), result, "News feed refreshed.");
+    }
 
+    private static ICommandResponse<NewsFeedTemplateProperties> AddStatusMessage(
+        ICommandResponse<NewsFeedTemplateProperties> response,
+        NewsFeedFetchResult result,
+        string? successMessage)
+    {
         if (result.IsSuccess)
         {
-            return commandResponse.AddSuccessMessage("News feed refreshed.");
+            return successMessage is null ? response : response.AddSuccessMessage(successMessage);
         }
 
-        return commandResponse.AddErrorMessage(response.StatusMessage);
+        string message = GetStatusMessage(result);
+
+        return result.IsStale
+            ? response.AddWarningMessage(message)
+            : response.AddErrorMessage(message);
+    }
+
+    private static string GetStatusMessage(NewsFeedFetchResult result)
+    {
+        string error = string.IsNullOrWhiteSpace(result.ErrorMessage) ? "The news feed could not be loaded." : result.ErrorMessage;
+
+        return result.IsStale
+            ? $"{error} Showing the copy saved {result.Data.RetrievedAtUtc:u}."
+            : error;
     }
 
     private static NewsFeedTemplateProperties BuildTemplateProperties(NewsFeedFetchResult result)
@@ -47,26 +62,28 @@ public class NewsFeedTemplatePage(INewsFeedService newsFeedService) : Page<NewsF
 
         return new NewsFeedTemplateProperties
         {
-            FeedTitle = feed.FeedTitle,
-            FeedShortDescription = feed.FeedShortDescription,
+            FeedTitle = feed.Title,
+            FeedShortDescription = feed.Description,
             FeedItems = feed.Items.Select(MapItem).ToArray(),
             LastRetrievedUtc = feed.RetrievedAtUtc.ToString("u"),
             IsEmpty = feed.Items.Count == 0,
             IsFromCache = result.IsFromCache,
             HasError = !result.IsSuccess,
-            StatusMessage = result.ErrorMessage ?? string.Empty,
+            IsStale = result.IsStale,
+            StatusMessage = result.IsSuccess ? string.Empty : GetStatusMessage(result),
         };
     }
 
-    private static NewsFeedItemClientProperties MapItem(NewsFeedItemData item) => new()
-    {
-        Heading = item.Heading,
-        DescriptionHtml = item.DescriptionHtml,
-        CtaLabel = item.CtaLabel,
-        CtaUrl = item.CtaUrl,
-        Tags = item.Tags,
-        PublishedAtUtc = item.PublishedAtUtc,
-    };
+    private static NewsFeedItemClientProperties MapItem(NewsFeedItemData item) =>
+        new()
+        {
+            Heading = item.Heading,
+            DescriptionHtml = item.DescriptionHtml,
+            CtaLabel = item.CtaLabel,
+            CtaUrl = item.CtaUrl,
+            Tags = item.Tags,
+            PublishedAtUtc = item.PublishedAtUtc,
+        };
 }
 
 public sealed class NewsFeedTemplateProperties : TemplateClientProperties
@@ -84,6 +101,8 @@ public sealed class NewsFeedTemplateProperties : TemplateClientProperties
     public bool IsFromCache { get; set; }
 
     public bool HasError { get; set; }
+
+    public bool IsStale { get; set; }
 
     public string StatusMessage { get; set; } = string.Empty;
 }

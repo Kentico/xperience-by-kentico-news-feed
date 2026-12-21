@@ -1,0 +1,33 @@
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+<channel>
+    <title>
+    <![CDATA[ Xperience by Kentico - Releases ]]>
+    </title>
+    <description>
+    <![CDATA[ Notifications about new versions of Xperience by Kentico. ]]>
+    </description>
+    <link>https://docs.kentico.com</link>
+
+    <item>
+        <title>
+        <![CDATA[ Hotfix ]]>
+        </title>
+        <description>
+            <![CDATA[ Xperience by Kentico version 32.0.2 was just released. ]]>
+        </description>
+        <link>https://docs.kentico.com/changelog#hotfix-december-17-2026</link>
+        <pubDate>Thu, 17 Dec 2026 14:00:00 GMT</pubDate>
+    </item>
+
+    <item>
+        <title>
+        <![CDATA[ SaaS update ]]>
+        </title>
+        <description>
+            <![CDATA[ The Xperience by Kentico changelog was just updated. ]]>
+        </description>
+        <link>https://docs.kentico.com/changelog#saas-update-december-17-2026</link>
+        <pubDate>Thu, 17 Dec 2026 14:00:00 GMT</pubDate>
+    </item>
+</channel>
+</rss>

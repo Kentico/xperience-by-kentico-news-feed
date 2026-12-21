@@ -11,7 +11,10 @@ import {
   ButtonSize,
 } from "../components/design-system/Button/Button";
 import { MenuItem } from "../components/design-system/MenuItem";
-import { NotificationBarAlert } from "../components/design-system/NotificationBar/NotificationBar";
+import {
+  NotificationBarAlert,
+  NotificationBarWarning,
+} from "../components/design-system/NotificationBar/NotificationBar";
 import {
   BorderRadius,
   Paper,
@@ -19,6 +22,10 @@ import {
 } from "../components/design-system/Paper/Paper";
 import { NewsFeedCard, type NewsFeedItem } from "../components/NewsFeedCard";
 import { NewsFeedLoadingSkeleton } from "../components/NewsFeedLoadingSkeleton";
+import {
+  NewsFeedTagFilter,
+  type TagCount,
+} from "../components/NewsFeedTagFilter";
 
 interface NewsFeedLayoutProps {
   feedTitle: string;
@@ -28,6 +35,7 @@ interface NewsFeedLayoutProps {
   isEmpty: boolean;
   isFromCache: boolean;
   hasError: boolean;
+  isStale: boolean;
   statusMessage: string;
 }
 
@@ -41,6 +49,9 @@ export const NewsFeedTemplate = (props: NewsFeedLayoutProps) => {
   const [isRefreshing, setIsRefreshing] = React.useState(false);
   const [activeTocIndex, setActiveTocIndex] = React.useState<number | null>(
     null,
+  );
+  const [selectedTags, setSelectedTags] = React.useState<ReadonlySet<string>>(
+    () => new Set(),
   );
   const scrollPaneRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -125,13 +136,66 @@ export const NewsFeedTemplate = (props: NewsFeedLayoutProps) => {
     [layoutProps.feedItems, getPublishedTimestamp],
   );
 
+  const tagCounts = React.useMemo<TagCount[]>(() => {
+    const counts = new Map<string, number>();
+
+    sortedItems.forEach((item) => {
+      new Set(item.tags).forEach((tag) => {
+        counts.set(tag, (counts.get(tag) ?? 0) + 1);
+      });
+    });
+
+    return [...counts.entries()]
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => a.tag.localeCompare(b.tag, uiLocale));
+  }, [sortedItems, uiLocale]);
+
+  // Tags a refresh removed stay selected but stop filtering
+  const activeTags = React.useMemo(
+    () =>
+      new Set(
+        tagCounts.map(({ tag }) => tag).filter((tag) => selectedTags.has(tag)),
+      ),
+    [tagCounts, selectedTags],
+  );
+
+  const visibleItems = React.useMemo(
+    () =>
+      activeTags.size === 0
+        ? sortedItems
+        : sortedItems.filter((item) =>
+            item.tags.some((tag) => activeTags.has(tag)),
+          ),
+    [sortedItems, activeTags],
+  );
+
+  const handleTagToggle = React.useCallback((tag: string, checked: boolean) => {
+    setActiveTocIndex(null);
+    setSelectedTags((current) => {
+      const next = new Set(current);
+
+      if (checked) {
+        next.add(tag);
+      } else {
+        next.delete(tag);
+      }
+
+      return next;
+    });
+  }, []);
+
+  const handleTagClear = React.useCallback(() => {
+    setActiveTocIndex(null);
+    setSelectedTags(new Set());
+  }, []);
+
   const tocGroups = React.useMemo(() => {
     const groups: {
       label: string;
       entries: { item: NewsFeedItem; index: number }[];
     }[] = [];
 
-    sortedItems.forEach((item, index) => {
+    visibleItems.forEach((item, index) => {
       const publishedTimestamp = getPublishedTimestamp(item);
       const label = publishedTimestamp
         ? new Date(publishedTimestamp).toLocaleDateString(uiLocale, {
@@ -153,7 +217,7 @@ export const NewsFeedTemplate = (props: NewsFeedLayoutProps) => {
     });
 
     return groups;
-  }, [sortedItems, getPublishedTimestamp, uiLocale]);
+  }, [visibleItems, getPublishedTimestamp, uiLocale]);
 
   React.useEffect(() => {
     if (isLoading || typeof window === "undefined") {
@@ -168,7 +232,7 @@ export const NewsFeedTemplate = (props: NewsFeedLayoutProps) => {
     return () => {
       window.cancelAnimationFrame(frameId);
     };
-  }, [isLoading, sortedItems.length]);
+  }, [isLoading, visibleItems.length]);
 
   return (
     <main className="pnf-stage flex h-full flex-col overflow-hidden p-4 md:p-8">
@@ -177,7 +241,12 @@ export const NewsFeedTemplate = (props: NewsFeedLayoutProps) => {
           <NewsFeedLoadingSkeleton />
         ) : (
           <>
-            {layoutProps.hasError ? (
+            {layoutProps.hasError && layoutProps.isStale ? (
+              <NotificationBarWarning noBoldWeight>
+                {layoutProps.statusMessage}
+              </NotificationBarWarning>
+            ) : null}
+            {layoutProps.hasError && !layoutProps.isStale ? (
               <NotificationBarAlert noBoldWeight>
                 {layoutProps.statusMessage || "Feed loading failed."}
               </NotificationBarAlert>
@@ -204,6 +273,13 @@ export const NewsFeedTemplate = (props: NewsFeedLayoutProps) => {
                     </p>
                   ) : null}
                 </div>
+
+                <NewsFeedTagFilter
+                  tags={tagCounts}
+                  selectedTags={activeTags}
+                  onToggle={handleTagToggle}
+                  onClear={handleTagClear}
+                />
 
                 <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
                   {tocGroups.length > 0 ? (

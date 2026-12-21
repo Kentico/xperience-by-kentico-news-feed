@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>6ddf8d3f-0fdc-4d82-be74-78b2b3360afb</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedProductsGrinderService</CodeName>
+      <GUID>b408a5ca-5364-4482-9329-790cf718e8fb</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>48ddbaf8-c794-498b-a354-373a30a58f28</ContentItemDataGUID>
+  <FeedItemCTALabel>Coffee beverages explained</FeedItemCTALabel>
+  <FeedItemCTAPage>
+    <![CDATA[[{"Identifier":"9707bd21-cec6-49af-9681-e9cd6d826ffb"}]]]>
+  </FeedItemCTAPage>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"7ab2f28d-752d-4289-a5d3-746f6e60de1f"}]]]>
+  </FeedItemImage>
+  <FeedItemPublishedDate>2026-10-05 12:00:00Z</FeedItemPublishedDate>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Every grinder bought from us now includes a year of service.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"058cc3c5-9c20-41a5-b017-f518e2d23325"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>Grinder service plans</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

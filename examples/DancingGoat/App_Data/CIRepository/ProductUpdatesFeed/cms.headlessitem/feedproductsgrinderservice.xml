@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedProductsGrinderService</CodeName>
+    <GUID>b408a5ca-5364-4482-9329-790cf718e8fb</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>f4c70606-b958-4019-98a6-42e556018f77</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>8b049f5a-ca87-4d12-a25f-0b0754072450</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>ProductUpdatesFeed</CodeName>
+      <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedProductsGrinderService</HeadlessItemName>
+</cms.headlessitem>

@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedNewsHolidayHours</CodeName>
+    <GUID>5a8e67b9-008d-41e4-b673-844f86692267</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>8756e6b1-c1db-4b47-ab79-98a9d565a486</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>111e78a6-bbd7-4be0-b5bf-221416fae0ae</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>NewsFeed</CodeName>
+      <GUID>b0442e0b-ca77-483a-93c7-1418e9fa4e3e</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedNewsHolidayHours</HeadlessItemName>
+</cms.headlessitem>

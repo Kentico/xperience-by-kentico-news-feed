@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemChannelID>
+    <CodeName>NewsFeed</CodeName>
+    <GUID>b0442e0b-ca77-483a-93c7-1418e9fa4e3e</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </ContentItemChannelID>
+  <ContentItemContentTypeID>
+    <CodeName>DancingGoat.FeedItem</CodeName>
+    <GUID>c39b4f8e-cfc7-4d8d-ad29-91e9f0fd9bf4</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>6d541043-ec6c-46f4-ac1a-0937b64cb93f</ContentItemGUID>
+  <ContentItemIsReusable>False</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>FeedNewsDonations</ContentItemName>
+</cms.contentitem>

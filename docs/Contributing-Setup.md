@@ -96,19 +96,26 @@ Running the sample project requires an Xperience by Kentico database. AI agents 
 
 The CI repository adds the news feed's content to DancingGoat:
 
-- `DancingGoat.NewsItemContent` (reusable content type) with three news items
-- `DancingGoat.NewsFeedHeadlessItem` (headless content type) and the `NewsFeed` headless channel with the **DancingGoat products feed** headless item, which links the news items
+- `DancingGoat.FeedItem` (headless content type), whose items are the feed items
+- three headless channels, one per feed: `NewsFeed`, `EventsFeed`, and `ProductUpdatesFeed`
+- the `FeedTopics` taxonomy, for feed item tags
+- sample feed items in each channel
 
-The DancingGoat page (**Product News** in the **Dancing Goat** category) reads the feed from the headless channel's GraphQL endpoint on the local site (`KenticoLabsNewsFeed:EndpointUrl` in `examples/DancingGoat/appsettings.json`). The endpoint needs a headless API key, which the CI repository does not hold, so a new database has none and the page shows an error until you add one:
+The DancingGoat page (**Product News** in the **Dancing Goat** category) reads the feed from the headless channel's GraphQL endpoint on the local site (`KenticoLabsNewsFeed:EndpointUrl` in `examples/DancingGoat/appsettings.json`). Each channel's endpoint needs a headless API key. The keys are local development keys, committed in `examples/DancingGoat/appsettings.json` (`KenticoLabsNewsFeed:Feeds:<feed>:BearerToken`).
 
-1. In the administration, open **Channel management** → **News feed** → **API keys**, and create a key.
-1. Save it in DancingGoat user secrets (not in `appsettings.json`):
+The CI repository does not hold API keys, so a restored database has none. Xperience stores only a hash of each key, so DancingGoat can add the committed keys to any database. With the site running (Development or CI environment), call:
 
-   ```powershell
-   dotnet user-secrets set "KenticoLabsNewsFeed:BearerToken" "<key>" --project examples/DancingGoat
-   ```
+```powershell
+Invoke-RestMethod -Method Post http://localhost:42790/dev/news-feed/keys
+```
 
-1. Restart DancingGoat and open **Product News**.
+The sample feed items are in the CI repository. `POST /dev/news-feed/seed` creates any that are missing, and `?replace=true` recreates them after you change them in `examples/DancingGoat/NewsFeedDevSetup.cs`. Both endpoints answer only local requests. The Playwright `admin-setup` project calls the keys endpoint before the admin tests.
+
+The channels' exported schemas are in `examples/DancingGoat/NewsFeed/`. After changing `DancingGoat.FeedItem`, export them again (the endpoint must allow introspection):
+
+```powershell
+dotnet run --file scripts/Export-GraphQLSchema.cs -- <endpoint URL> <API key> examples/DancingGoat/NewsFeed/<feed>.graphql
+```
 
 ### Run with Aspire
 

@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>FeedNewsDonations</CodeName>
+    <GUID>6d541043-ec6c-46f4-ac1a-0937b64cb93f</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataFirstPublishedWhen>2026-12-21 02:00:50Z</ContentItemCommonDataFirstPublishedWhen>
+  <ContentItemCommonDataGUID>7bcec17e-498e-4e63-bdcd-706499fb58cb</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
+  <ContentItemCommonDataLastPublishedWhen>2026-12-21 02:00:50Z</ContentItemCommonDataLastPublishedWhen>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemReferences>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>44c1a81d-3420-4268-80b1-591c9a0655e6</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>629a7c50-895f-459a-80b0-cc53ba315df4</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>7bcec17e-498e-4e63-bdcd-706499fb58cb</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>Articles_Donate-with-us-1080px.jpg-wxgc1uv8</CodeName>
+        <GUID>637bfdc9-b1f9-4015-8268-459c6b2d5f23</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>7d109691-bbef-4710-bc6a-ceaae740a1e0</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>33167270-7222-41ed-b255-c731ed91b220</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>7bcec17e-498e-4e63-bdcd-706499fb58cb</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>DonateWithUs-ib1owx14</CodeName>
+        <GUID>294d6b5d-46fd-4c7a-b0b6-99af3472b468</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+  </ContentItemReferences>
+</cms.contentitemcommondata>

@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<rss
+  version="2.0">
+  <channel>
+    <title>Kentico Community Blog</title>
+    <link>https://community.kentico.com/blog/rss</link>
+    <description>Kentico Community Blog</description>
+    <lastBuildDate>Mon, 21 Dec 2026 14:15:31 Z</lastBuildDate>
+    <item>
+      <guid
+        isPermaLink="false">f743ecb2ed3544bfa1a0d8921e90ceb6</guid>
+      <link>https://community.kentico.com/blog/xperience-by-kentico-refresh-november-26-2026</link>
+      <category>Announcement</category>
+      <title>Xperience by Kentico Refresh - November 26, 2026</title>
+      <description>See what's new in the November Refresh.</description>
+      <pubDate>Wed, 02 Dec 2026 07:00:00 Z</pubDate>
+    </item>
+    <item>
+      <guid
+        isPermaLink="false">15ab455b2db64933beeba22cc0ca9bda</guid>
+      <link>https://community.kentico.com/blog/upgrade-to-xperience-by-kentico-with-ai-agents-doing-the-heavy-lifting</link>
+      <category>Article</category>
+      <title>Upgrade to Xperience by Kentico with AI agents doing the heavy lifting</title>
+      <description>Upgrading to Xperience by Kentico?</description>
+      <pubDate>Wed, 11 Nov 2026 07:00:00 Z</pubDate>
+    </item>
+  </channel>
+</rss>

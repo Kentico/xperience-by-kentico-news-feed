@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedEventsBusinessBrewing</CodeName>
+    <GUID>2f75cb78-4f6e-4521-ab4a-470845c03c3c</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>b28c97e7-74f5-4765-84cf-22379e00af15</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>bd4877bf-6bf2-489d-984e-1ce78fec13f4</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>EventsFeed</CodeName>
+      <GUID>ad60a795-130f-49d2-b914-4e286c46e3ec</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedEventsBusinessBrewing</HeadlessItemName>
+</cms.headlessitem>

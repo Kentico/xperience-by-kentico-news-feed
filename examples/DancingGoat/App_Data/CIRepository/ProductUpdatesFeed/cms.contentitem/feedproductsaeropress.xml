@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemChannelID>
+    <CodeName>ProductUpdatesFeed</CodeName>
+    <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </ContentItemChannelID>
+  <ContentItemContentTypeID>
+    <CodeName>DancingGoat.FeedItem</CodeName>
+    <GUID>c39b4f8e-cfc7-4d8d-ad29-91e9f0fd9bf4</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>a0e5a64c-a10b-43ce-b0f7-f98dd8af2471</ContentItemGUID>
+  <ContentItemIsReusable>False</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>FeedProductsAeroPress</ContentItemName>
+</cms.contentitem>

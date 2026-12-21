@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>686f2c48-a856-46b7-8bf7-8b71c01d191d</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedNewsHolidayHours</CodeName>
+      <GUID>5a8e67b9-008d-41e4-b673-844f86692267</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>1ec2823f-eae1-4a1c-b40b-f5304cf16c07</ContentItemDataGUID>
+  <FeedItemPublishedDate>2026-12-15 14:00:00Z</FeedItemPublishedDate>
+  <FeedItemRelatedContent>
+    <![CDATA[[{"Identifier":"f284c286-b6d7-48b8-8241-72f27555f31e"},{"Identifier":"83d7e1e9-bafb-4eba-820e-33be30538aa1"}]]]>
+  </FeedItemRelatedContent>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Our cafés close early on December 24 and stay closed on December 25. Our holiday coffees are in the cafés until then.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"d4f57f6a-5ce4-4d78-b921-4b1ee9df1473"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>
+    <![CDATA[Holiday hours at our cafés]]>
+  </FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>6c31fd57-91c0-4493-9b8e-ee5e1564821f</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FirstExampleFeedItem-ztax7uz1</CodeName>
+      <GUID>d8890193-d804-4e25-86d2-206fe0bd160b</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>b4ba5f85-0e6d-49a6-8a43-f273c55b1f60</ContentItemDataGUID>
+  <FeedItemCTALabel>Click me</FeedItemCTALabel>
+  <FeedItemCTAPage>
+    <![CDATA[[{"Identifier":"d5d28908-d403-4f6d-ab5a-d7758b43dbf2"}]]]>
+  </FeedItemCTAPage>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"61c6722c-4c71-4310-8ec4-89c0e6f933e0"}]]]>
+  </FeedItemImage>
+  <FeedItemPublishedDate>2026-12-21 00:22:00Z</FeedItemPublishedDate>
+  <FeedItemRelatedContent>
+    <![CDATA[[{"Identifier":"e4221260-983d-41b3-9589-06ea73c2bfb1"},{"Identifier":"cd3098ae-f4d3-409a-887a-3e4c6e0c856e"},{"Identifier":"69a5c969-8e18-4b57-a9cd-7ce089d0d059"}]]]>
+  </FeedItemRelatedContent>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Lorem ipsum</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTitle>Example item</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

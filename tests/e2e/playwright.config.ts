@@ -33,7 +33,7 @@ export default defineConfig({
     {
       name: "admin-setup",
       use: { ...devices["Desktop Chrome"] },
-      testMatch: /[\\/]admin[\\/]auth\.setup\.ts/,
+      testMatch: /[\\/]admin[\\/].*\.setup\.ts/,
     },
     {
       name: "admin-tests",

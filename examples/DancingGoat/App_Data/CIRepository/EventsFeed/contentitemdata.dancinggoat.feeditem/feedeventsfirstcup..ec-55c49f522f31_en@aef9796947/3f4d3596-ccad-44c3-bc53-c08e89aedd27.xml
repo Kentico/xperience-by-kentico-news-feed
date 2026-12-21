@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>0859ef32-3792-4677-beec-55c49f522f31</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedEventsFirstCupping</CodeName>
+      <GUID>f8d11747-f28d-428e-a950-37673c42ec5a</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>3f4d3596-ccad-44c3-bc53-c08e89aedd27</ContentItemDataGUID>
+  <FeedItemRelatedContent>
+    <![CDATA[[{"Identifier":"2b039eb6-312f-4008-8c4f-3d340d87532c"},{"Identifier":"fdc85786-40ce-4c4b-9fb8-1b615a621a49"}]]]>
+  </FeedItemRelatedContent>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Thanks to everyone who joined. Photos and notes from the evening are up.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"2d8d8a5f-f156-4191-9349-0cdb4230cf85"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>Our first public cupping</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.tag>
+  <TagGUID>8ad92818-7698-4d4b-92dd-e94d69bf023c</TagGUID>
+  <TagMetadata />
+  <TagName>Sustainability</TagName>
+  <TagOrder>5</TagOrder>
+  <TagTaxonomyID>
+    <CodeName>FeedTopics</CodeName>
+    <GUID>5347f9b8-56dc-4094-b70a-9133af0f2e39</GUID>
+    <ObjectType>cms.taxonomy</ObjectType>
+  </TagTaxonomyID>
+  <TagTitle>Sustainability</TagTitle>
+</cms.tag>

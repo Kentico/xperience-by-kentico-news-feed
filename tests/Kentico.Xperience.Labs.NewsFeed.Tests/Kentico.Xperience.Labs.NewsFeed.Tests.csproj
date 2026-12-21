@@ -13,6 +13,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The sample's exported schema: tests check the mapping against a real headless schema -->
+    <EmbeddedResource Include="..\..\examples\DancingGoat\NewsFeed\product-news.graphql" LogicalName="Fixtures.dancinggoat.graphql" />
+    <EmbeddedResource Include="Fixtures\*.query.graphql" LogicalName="Fixtures.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures\*.xml" LogicalName="Fixtures.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Kentico.Xperience.Labs.NewsFeed\Kentico.Xperience.Labs.NewsFeed.csproj" />
   </ItemGroup>
 

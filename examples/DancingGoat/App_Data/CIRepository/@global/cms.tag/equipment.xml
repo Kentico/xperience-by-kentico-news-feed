@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.tag>
+  <TagGUID>058cc3c5-9c20-41a5-b017-f518e2d23325</TagGUID>
+  <TagMetadata />
+  <TagName>Equipment</TagName>
+  <TagOrder>6</TagOrder>
+  <TagTaxonomyID>
+    <CodeName>FeedTopics</CodeName>
+    <GUID>5347f9b8-56dc-4094-b70a-9133af0f2e39</GUID>
+    <ObjectType>cms.taxonomy</ObjectType>
+  </TagTaxonomyID>
+  <TagTitle>Equipment</TagTitle>
+</cms.tag>

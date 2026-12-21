@@ -1,0 +1,128 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contenttype>
+  <ClassContentTypeType>Headless</ClassContentTypeType>
+  <ClassDisplayName>Feed Item</ClassDisplayName>
+  <ClassFormDefinition>
+    <form>
+      <field column="ContentItemDataID" columntype="integer" enabled="true" guid="7cf0a273-0bc2-4775-abef-8844a7cef3de" isPK="true" />
+      <field column="ContentItemDataCommonDataID" columntype="integer" enabled="true" guid="fcdac294-2076-480f-b309-c082f7bc80ed" refobjtype="cms.contentitemcommondata" reftype="Required" system="true" />
+      <field column="ContentItemDataGUID" columntype="guid" enabled="true" guid="f2217a25-7431-4e9c-8c9f-4a16481b782d" isunique="true" system="true" />
+      <field column="FeedItemTitle" columnprecision="0" columnsize="200" columntype="text" enabled="true" guid="4ca60b5f-d937-48e6-b8e9-11d101c609b6" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Title</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <controlname>Kentico.Administration.TextInput</controlname>
+        </settings>
+      </field>
+      <field column="FeedItemSummaryHTML" columnprecision="0" columntype="richtexthtml" enabled="true" guid="4b5abe87-5f0d-4ae5-8516-a584c6027027" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Summary</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <ConfigurationName>Kentico.Administration.HeadlessStructuredContent</ConfigurationName>
+          <controlname>Kentico.Administration.RichTextEditor</controlname>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemPublishedDate" columnprecision="3" columntype="datetime" enabled="true" guid="d72dd3da-da2e-465f-8ef4-46ba5ad34137" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Published Date</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <controlname>Kentico.Administration.DateTimeInput</controlname>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemTags" columnprecision="0" columntype="taxonomy" enabled="true" guid="e8caa6af-ddcc-4d82-ae1a-d441fc15debe" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Tags</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <controlname>Kentico.Administration.TagSelector</controlname>
+          <TaxonomyGroup>
+            <![CDATA[["5347f9b8-56dc-4094-b70a-9133af0f2e39"]]]>
+          </TaxonomyGroup>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemImage" columnprecision="0" columntype="contentitemreference" enabled="true" guid="44c1a81d-3420-4268-80b1-591c9a0655e6" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Image</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <AllowedContentItemTypeIdentifiers>
+            <![CDATA[["fd1947a4-e04b-441b-a76c-1ed826fb766e"]]]>
+          </AllowedContentItemTypeIdentifiers>
+          <controlname>Kentico.Administration.ContentItemSelector</controlname>
+          <SelectionType>contentTypes</SelectionType>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemCTALabel" columnprecision="0" columnsize="100" columntype="text" enabled="true" guid="435b7096-92bc-411e-99da-811b9ae2cf66" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>CTA Label</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <controlname>Kentico.Administration.TextInput</controlname>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemCTAPage" columnprecision="0" columntype="contentitemreference" enabled="true" guid="7d109691-bbef-4710-bc6a-ceaae740a1e0" visible="true">
+        <properties>
+          <explanationtext>Page that the CTA links to</explanationtext>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Page</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <AllowedContentItemTypeIdentifiers>
+            <![CDATA[["9b5e6c86-ebd1-4471-8f5d-dca72e39b12b","99f9eb0a-8475-49cd-bbe6-cb485f802cce","92908e16-49f3-4576-b9c8-024461af012c","ea41caaf-281d-4b7c-ae35-88313d57e339","f943db37-2aa0-41aa-9a47-3810a9c6d2cf","c2d4f4f3-dbd7-481a-b5f6-df465a2a8b45","d1b9a1db-582e-47a1-8435-2b71d4bad198","f83023e3-fe6e-430c-be2d-71ad9fe1ed85"]]]>
+          </AllowedContentItemTypeIdentifiers>
+          <controlname>Kentico.Administration.ContentItemSelector</controlname>
+          <SelectionType>contentTypes</SelectionType>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemCTAURL" columnprecision="0" columnsize="500" columntype="text" enabled="true" guid="7eb7a62c-2736-4f33-8747-1d3c0be5b19a" visible="true">
+        <properties>
+          <explanationtext>Use when linking to an external page</explanationtext>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>CTA URL</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <controlname>Kentico.Administration.TextInput</controlname>
+        </settings>
+      </field>
+      <field allowempty="true" column="FeedItemRelatedContent" columnprecision="0" columntype="contentitemreference" enabled="true" guid="f801a375-f655-4f29-84f2-8805c855ed1a" visible="true">
+        <properties>
+          <explanationtextashtml>False</explanationtextashtml>
+          <fieldcaption>Related Content</fieldcaption>
+          <fielddescriptionashtml>False</fielddescriptionashtml>
+        </properties>
+        <settings>
+          <AllowedContentItemTypeIdentifiers>
+            <![CDATA[["9b5e6c86-ebd1-4471-8f5d-dca72e39b12b","1f61cca9-7551-4634-82ed-dfb4e4db8c0e","7f74020d-0a9e-46fd-bfcc-50b893e94451"]]]>
+          </AllowedContentItemTypeIdentifiers>
+          <controlname>Kentico.Administration.ContentItemSelector</controlname>
+          <SelectionType>contentTypes</SelectionType>
+        </settings>
+      </field>
+    </form>
+  </ClassFormDefinition>
+  <ClassGUID>c39b4f8e-cfc7-4d8d-ad29-91e9f0fd9bf4</ClassGUID>
+  <ClassHasUnmanagedDbSchema>False</ClassHasUnmanagedDbSchema>
+  <ClassIconClass>xp-rss</ClassIconClass>
+  <ClassName>DancingGoat.FeedItem</ClassName>
+  <ClassShortName>DancingGoatFeedItem</ClassShortName>
+  <ClassTableName>DancingGoat_FeedItem</ClassTableName>
+  <ClassType>Content</ClassType>
+  <ClassWebPageHasUrl>False</ClassWebPageHasUrl>
+</cms.contenttype>
