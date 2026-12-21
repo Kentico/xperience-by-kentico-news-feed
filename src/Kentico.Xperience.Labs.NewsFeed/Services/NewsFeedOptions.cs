@@ -61,4 +61,11 @@ public sealed class NewsFeedSettings
     /// </summary>
     [Range(1, 1000)]
     public int MaxItems { get; set; } = 50;
+
+    /// <summary>
+    /// The most items of this feed that the <b>All feeds</b> view shows, so a busy feed does not bury the others.
+    /// Empty shows every item.
+    /// </summary>
+    [Range(1, 1000)]
+    public int? MaxItemsInAll { get; set; }
 }

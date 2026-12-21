@@ -3,84 +3,125 @@ using CMS.Membership;
 using Kentico.Xperience.Admin.Base;
 using Kentico.Xperience.Labs.NewsFeed.Services;
 
+using Microsoft.Extensions.Options;
+
 namespace Kentico.Xperience.Labs.NewsFeed.Admin;
 
 [UIPermission(SystemPermissions.VIEW)]
 [UIPermission(SystemPermissions.UPDATE)]
 [UIEvaluatePermission(SystemPermissions.VIEW)]
-public class NewsFeedTemplatePage(INewsFeedService newsFeedService) : Page<NewsFeedTemplateProperties>
+public class NewsFeedTemplatePage(INewsFeedService newsFeedService, IOptionsMonitor<NewsFeedOptions> options)
+    : Page<NewsFeedTemplateProperties>
 {
-    public override Task<NewsFeedTemplateProperties> ConfigureTemplateProperties(NewsFeedTemplateProperties properties) =>
-        Task.FromResult(properties);
+    private const string DefaultError = "The news feed could not be loaded.";
 
-    // Slice 3 adds the feed switch; until then the page shows the first registered feed
+    public override Task<NewsFeedTemplateProperties> ConfigureTemplateProperties(NewsFeedTemplateProperties properties)
+    {
+        var feeds = options.CurrentValue.Feeds;
+
+        properties.Feeds = newsFeedService.FeedNames
+            .Select(name => new NewsFeedSummaryClientProperties
+            {
+                Name = name,
+                Title = feeds.GetValueOrDefault(name)?.DisplayName is { Length: > 0 } displayName ? displayName : name,
+            })
+            .ToArray();
+
+        return Task.FromResult(properties);
+    }
+
+    // The client calls this once per feed, in parallel. Failures show in the feed's own view, not as notifications.
     [PageCommand(Permission = SystemPermissions.VIEW)]
-    public async Task<ICommandResponse<NewsFeedTemplateProperties>> LoadFeed(CancellationToken cancellationToken)
+    public async Task<ICommandResponse<NewsFeedClientProperties>> LoadFeed(NewsFeedCommandArguments args, CancellationToken cancellationToken)
     {
-        var result = await newsFeedService.GetFeedAsync(newsFeedService.FeedNames[0], forceRefresh: false, cancellationToken);
-
-        return AddStatusMessage(ResponseFrom(BuildTemplateProperties(result)), result, successMessage: null);
-    }
-
-    [PageCommand(Permission = SystemPermissions.UPDATE)]
-    public async Task<ICommandResponse<NewsFeedTemplateProperties>> RefreshFeed(CancellationToken cancellationToken)
-    {
-        var result = await newsFeedService.GetFeedAsync(newsFeedService.FeedNames[0], forceRefresh: true, cancellationToken);
-
-        return AddStatusMessage(ResponseFrom(BuildTemplateProperties(result)), result, "News feed refreshed.");
-    }
-
-    private static ICommandResponse<NewsFeedTemplateProperties> AddStatusMessage(
-        ICommandResponse<NewsFeedTemplateProperties> response,
-        NewsFeedFetchResult result,
-        string? successMessage)
-    {
-        if (result.IsSuccess)
+        if (!IsRegistered(args.FeedName))
         {
-            return successMessage is null ? response : response.AddSuccessMessage(successMessage);
+            return ResponseFrom(new NewsFeedClientProperties()).AddErrorMessage(UnknownFeed(args.FeedName));
         }
 
-        string message = GetStatusMessage(result);
+        var result = await newsFeedService.GetFeedAsync(args.FeedName!, forceRefresh: false, cancellationToken);
 
-        return result.IsStale
+        return ResponseFrom(MapFeed(result));
+    }
+
+    // Refreshes one feed, or every feed when the client sends no name (the All feeds view)
+    [PageCommand(Permission = SystemPermissions.UPDATE)]
+    public async Task<ICommandResponse<NewsFeedRefreshResult>> RefreshFeed(NewsFeedCommandArguments args, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<NewsFeedFetchResult> results;
+
+        if (string.IsNullOrEmpty(args.FeedName))
+        {
+            results = await newsFeedService.GetFeedsAsync(forceRefresh: true, cancellationToken);
+        }
+        else if (IsRegistered(args.FeedName))
+        {
+            results = [await newsFeedService.GetFeedAsync(args.FeedName, forceRefresh: true, cancellationToken)];
+        }
+        else
+        {
+            return ResponseFrom(new NewsFeedRefreshResult()).AddErrorMessage(UnknownFeed(args.FeedName));
+        }
+
+        var response = ResponseFrom(new NewsFeedRefreshResult { Feeds = results.Select(MapFeed).ToArray() });
+        var failed = results.Where(result => !result.IsSuccess).ToList();
+
+        if (failed.Count == 0)
+        {
+            return response.AddSuccessMessage(results.Count == 1 ? "News feed refreshed." : "News feeds refreshed.");
+        }
+
+        string message = string.Join(" ", failed.Select(result =>
+            results.Count == 1 ? GetStatusMessage(result) : $"{result.Data.Title}: {GetStatusMessage(result)}"));
+
+        return failed.All(result => result.IsStale)
             ? response.AddWarningMessage(message)
             : response.AddErrorMessage(message);
     }
 
+    private bool IsRegistered(string? feedName) =>
+        feedName is not null && newsFeedService.FeedNames.Contains(feedName, StringComparer.Ordinal);
+
+    private static string UnknownFeed(string? feedName) => $"No news feed named '{feedName}' is registered.";
+
     private static string GetStatusMessage(NewsFeedFetchResult result)
     {
-        string error = string.IsNullOrWhiteSpace(result.ErrorMessage) ? "The news feed could not be loaded." : result.ErrorMessage;
+        string error = string.IsNullOrWhiteSpace(result.ErrorMessage) ? DefaultError : result.ErrorMessage;
 
         return result.IsStale
             ? $"{error} Showing the copy saved {result.Data.RetrievedAtUtc:u}."
             : error;
     }
 
-    private static NewsFeedTemplateProperties BuildTemplateProperties(NewsFeedFetchResult result)
+    private NewsFeedClientProperties MapFeed(NewsFeedFetchResult result)
     {
         var feed = result.Data;
 
-        return new NewsFeedTemplateProperties
+        return new NewsFeedClientProperties
         {
-            FeedTitle = feed.Title,
-            FeedShortDescription = feed.Description,
-            FeedItems = feed.Items.Select(MapItem).ToArray(),
-            LastRetrievedUtc = feed.RetrievedAtUtc.ToString("u"),
-            IsEmpty = feed.Items.Count == 0,
+            Name = result.FeedName,
+            Title = feed.Title,
+            Description = feed.Description,
+            Items = feed.Items.Select(MapItem).ToArray(),
+            LastRetrievedUtc = feed.RetrievedAtUtc == default ? string.Empty : feed.RetrievedAtUtc.ToString("u"),
             IsFromCache = result.IsFromCache,
             HasError = !result.IsSuccess,
             IsStale = result.IsStale,
             StatusMessage = result.IsSuccess ? string.Empty : GetStatusMessage(result),
+            MaxItemsInAll = options.CurrentValue.Feeds.GetValueOrDefault(result.FeedName)?.MaxItemsInAll,
         };
     }
 
     private static NewsFeedItemClientProperties MapItem(NewsFeedItemData item) =>
         new()
         {
+            Id = item.Id,
+            FeedName = item.FeedName,
             Heading = item.Heading,
             DescriptionHtml = item.DescriptionHtml,
             CtaLabel = item.CtaLabel,
             CtaUrl = item.CtaUrl,
+            ImageUrl = item.ImageUrl,
             Tags = item.Tags,
             PublishedAtUtc = item.PublishedAtUtc,
         };
@@ -88,15 +129,43 @@ public class NewsFeedTemplatePage(INewsFeedService newsFeedService) : Page<NewsF
 
 public sealed class NewsFeedTemplateProperties : TemplateClientProperties
 {
-    public string FeedTitle { get; set; } = string.Empty;
+    /// <summary>
+    /// Registered feeds in registration order, so the client can draw the feed switch before any feed loads.
+    /// </summary>
+    public IReadOnlyList<NewsFeedSummaryClientProperties> Feeds { get; set; } = [];
+}
 
-    public string FeedShortDescription { get; set; } = string.Empty;
+public sealed class NewsFeedSummaryClientProperties
+{
+    public string Name { get; set; } = string.Empty;
 
-    public IReadOnlyList<NewsFeedItemClientProperties> FeedItems { get; set; } = [];
+    public string Title { get; set; } = string.Empty;
+}
+
+public sealed class NewsFeedCommandArguments
+{
+    /// <summary>
+    /// The feed to load or refresh. <see cref="NewsFeedTemplatePage.RefreshFeed"/> refreshes every feed when it is empty.
+    /// </summary>
+    public string? FeedName { get; set; }
+}
+
+public sealed class NewsFeedRefreshResult
+{
+    public IReadOnlyList<NewsFeedClientProperties> Feeds { get; set; } = [];
+}
+
+public sealed class NewsFeedClientProperties
+{
+    public string Name { get; set; } = string.Empty;
+
+    public string Title { get; set; } = string.Empty;
+
+    public string Description { get; set; } = string.Empty;
+
+    public IReadOnlyList<NewsFeedItemClientProperties> Items { get; set; } = [];
 
     public string LastRetrievedUtc { get; set; } = string.Empty;
-
-    public bool IsEmpty { get; set; }
 
     public bool IsFromCache { get; set; }
 
@@ -105,10 +174,16 @@ public sealed class NewsFeedTemplateProperties : TemplateClientProperties
     public bool IsStale { get; set; }
 
     public string StatusMessage { get; set; } = string.Empty;
+
+    public int? MaxItemsInAll { get; set; }
 }
 
 public sealed class NewsFeedItemClientProperties
 {
+    public string Id { get; set; } = string.Empty;
+
+    public string FeedName { get; set; } = string.Empty;
+
     public string Heading { get; set; } = string.Empty;
 
     public string DescriptionHtml { get; set; } = string.Empty;
@@ -116,6 +191,8 @@ public sealed class NewsFeedItemClientProperties
     public string? CtaLabel { get; set; }
 
     public string? CtaUrl { get; set; }
+
+    public string? ImageUrl { get; set; }
 
     public IReadOnlyList<string> Tags { get; set; } = [];
 

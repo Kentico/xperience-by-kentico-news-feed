@@ -558,10 +558,10 @@ internal sealed class SelectionNode(string fieldName, string responseKey, string
 
     public SelectionNode Fragment(string typeName)
     {
-        var (TypeName, Node) = fragments.Find(fragment => fragment.TypeName == typeName);
-        if (Node is not null)
+        var existing = fragments.Find(fragment => fragment.TypeName == typeName).Node;
+        if (existing is not null)
         {
-            return Node;
+            return existing;
         }
 
         var node = new SelectionNode(string.Empty, string.Empty, string.Empty);

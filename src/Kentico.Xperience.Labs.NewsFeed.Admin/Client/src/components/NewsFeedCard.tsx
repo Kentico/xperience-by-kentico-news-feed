@@ -7,19 +7,24 @@ import { Tag } from "./design-system/Tag/Tag";
 import { TagMode } from "./design-system/Tag/Tag.types";
 
 export interface NewsFeedItem {
+  id: string;
+  feedName: string;
   heading: string;
   descriptionHtml: string;
   ctaLabel?: string;
   ctaUrl?: string;
+  imageUrl?: string;
   tags: string[];
   publishedAtUtc?: string;
 }
 
 interface NewsFeedCardProps {
   item: NewsFeedItem;
+  /** The feed's title, shown as a badge in the All feeds view. */
+  feedTitle?: string;
 }
 
-export const NewsFeedCard = ({ item }: NewsFeedCardProps) => {
+export const NewsFeedCard = ({ item, feedTitle }: NewsFeedCardProps) => {
   const { uiLocale } = useGlobalization();
 
   const publishedDate = React.useMemo(() => {
@@ -39,10 +44,26 @@ export const NewsFeedCard = ({ item }: NewsFeedCardProps) => {
 
   return (
     <Card headline={item.heading || "Untitled update"}>
-      {publishedDate ? (
-        <p className="mb-3 text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-text-low-emphasis)]">
-          {publishedDate}
-        </p>
+      {publishedDate || feedTitle ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          {feedTitle ? (
+            <Tag label={feedTitle} mode={TagMode.Dark} readOnly />
+          ) : null}
+          {publishedDate ? (
+            <p className="text-xs font-medium uppercase tracking-[0.08em] text-[var(--color-text-low-emphasis)]">
+              {publishedDate}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {item.imageUrl ? (
+        <img
+          className="pnf-card-image"
+          src={item.imageUrl}
+          alt=""
+          loading="lazy"
+        />
       ) : null}
 
       {item.tags.length > 0 ? (
@@ -55,7 +76,6 @@ export const NewsFeedCard = ({ item }: NewsFeedCardProps) => {
 
       <div
         className="pnf-richtext"
-
         dangerouslySetInnerHTML={{ __html: item.descriptionHtml || "" }}
       />
 

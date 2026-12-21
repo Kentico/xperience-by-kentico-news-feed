@@ -20,20 +20,19 @@ Example uses:
 - News and insights from a digital agency, delivered into their client's Xperience projects.
 - Internal "intranet"-style company updates and news.
 
-The library adds an administration page that shows news feeds. It reads feeds from Xperience headless channels (you map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema), from RSS and Atom feeds, or from your own source. It caches feeds, sanitizes their content, and keeps a copy of each feed on disk to show when the source is down.
+The library adds an administration page that shows news feeds. It reads feeds from Xperience headless channels (you map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema), from RSS and Atom feeds, or from your own source. It caches feeds, sanitizes their content, and keeps a copy of each feed on disk to show when the source is down. With several feeds, the page switches between them or shows them all in one list.
 
 Limitations:
 
-- The page shows the first registered feed; switching between feeds comes in a later version.
 - Each site registers the page once, with its own name, category, and icon.
 
 ## Screenshots
 
 ![News Feed highlighted in the Xperience administration dashboard](./images/administration-dashboard-news-feed-highlight.jpg)
 
-![News Feed administration page](./images/administration-news-feed.jpg)
+![News Feed page with the feed switch](./images/screenshots/admin-news-feed.png)
 
-![News Feed headless item editing](./images/news-feed-headless-item-edit.jpg)
+![All feeds view, with each card labelled by its feed](./images/screenshots/admin-news-feed-all.png)
 
 ## Requirements
 
@@ -51,7 +50,7 @@ Limitations:
 
 ### Other requirements
 
-This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository includes a headless channel and a headless item for a news feed.
+This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository reads three headless channels, three RSS feeds, and a custom source.
 
 ## Package Installation
 

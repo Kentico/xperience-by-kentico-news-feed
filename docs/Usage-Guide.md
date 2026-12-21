@@ -14,6 +14,186 @@ If you only need the service contracts and DI registration (without the admin UI
 dotnet add package Kentico.Xperience.Labs.NewsFeed
 ```
 
+## Quick Start
+
+1. Export the headless channel's GraphQL schema, and embed it in your project (see [Export the schema](#export-the-schema)).
+1. Register your feeds in `Program.cs`:
+
+   ```csharp
+   using Kentico.Xperience.Labs.NewsFeed;
+
+   builder.Services.AddNewsFeed(builder.Configuration, feeds => feeds
+       .AddGraphQL("news", source => source
+           .Schema(typeof(Program).Assembly, "NewsFeed.news.graphql")
+           .Root("acmeNewsItemCollection", args => args
+               .Take(50)
+               .Sort("newsItemPublishedDate", descending: true))
+           .Item("AcmeNewsItem", item => item
+               .Heading("newsItemTitle")
+               .DescriptionHtml("newsItemSummary")
+               .PublishedAt("newsItemPublishedDate")
+               .CtaUrl("newsItemUrl", "newsItemPage._system.url")
+               .Tags("newsItemTags")
+               .Image("newsItemImage.imageFile")))
+       .AddRss("security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml")));
+   ```
+
+1. Add each feed's settings to `appsettings.json`:
+
+   ```json
+   "KenticoLabsNewsFeed": {
+     "Feeds": {
+       "news": {
+         "DisplayName": "Acme news",
+         "EndpointUrl": "https://<your-site>/graphql/<channel-guid>",
+         "BearerToken": "<headless-api-key>"
+       }
+     }
+   }
+   ```
+
+1. Register the admin application (see [Admin page registration](#admin-page-registration)), run the application, and open the **News Feed** application.
+
+## Feeds
+
+Each feed has a name: lowercase letters, digits, and hyphens. The name keys the feed's settings under `KenticoLabsNewsFeed:Feeds` and its [last good copy](#last-good-copy). With two or more feeds, the page has a feed switch and an **All feeds** view (see [How the feeds are displayed](#how-the-feeds-are-displayed)).
+
+Every feed goes through the same steps, whatever its source:
+
+1. A cached copy is returned when it is younger than `CacheDurationMinutes`. **Refresh feed** skips it.
+1. The source fetches the feed. HTTP requests use a named client per feed with the standard resilience handler (retries, timeouts, circuit breaker).
+1. The library [sanitizes](#content-safety) items, gives items without an ID one derived from the heading and date, sorts them newest first, keeps the first `MaxItems`, and applies `DisplayName` and `Description`.
+1. On failure, the page shows the last good copy with a warning, or an empty feed with the error.
+
+### Headless channel feeds (GraphQL)
+
+`AddGraphQL()` reads a feed from an Xperience headless channel. You map your content type's fields; the library builds the GraphQL query from the mapping and checks every type, field, argument, sort field, and enum value against the exported schema the first time the feed loads. A mistake fails with a message that names the feed, the type, and the field, with the closest names, for example:
+
+```text
+News feed 'news': Item('AcmeNewsItem').Heading 'newsItemTitel': type 'AcmeNewsItem' has no field 'newsItemTitel'. Closest: newsItemTitle, newsItemTags, newsItemTeaser.
+```
+
+#### Export the schema
+
+Export the schema from a running site whose headless channel has your content types, with one of the channel's API keys:
+
+```powershell
+dotnet run --file scripts/Export-GraphQLSchema.cs -- <endpoint-url> <api-key> NewsFeed/news.graphql
+```
+
+The script is in this repository: copy it to your project, or use any GraphQL tool that writes SDL. Embed the file with a fixed resource name:
+
+```xml
+<ItemGroup>
+  <EmbeddedResource Include="NewsFeed\*.graphql" LogicalName="NewsFeed.%(Filename)%(Extension)" />
+</ItemGroup>
+```
+
+Export the schema again after you change the channel's content types. The schema is read only on your machine and in your build: the library never asks the endpoint for it.
+
+#### Root
+
+`Root()` names the query field that returns the items:
+
+- a collection, such as `acmeNewsItemCollection`: its items are the feed's items. Set the feed title and description with `DisplayName` and `Description`.
+- a single item, such as `acmeNewsFeed`: map the path to the items, and optionally the title and description:
+
+  ```csharp
+  .Root("acmeNewsFeed", args => args.Variable("id", settings => settings.FeedItemId))
+  .Feed(feed => feed
+      .Title("newsFeedTitle")
+      .Description("newsFeedDescription")
+      .Items("newsFeedItems", args => args.Sort("newsItemPublishedDate", descending: true)))
+  ```
+
+Arguments are sent as GraphQL variables with the types from the schema:
+
+| Method                          | Argument                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------- |
+| `Take(n)`, `Skip(n)`            | `take`, `skip`                                                                                |
+| `Sort(field, descending)`       | `sort`. Call again for more fields; `_system.firstPublished` reaches system fields.           |
+| `Where(object)`                 | `where`, for example `new { newsItemIsPublic = new { eq = true } }`                           |
+| `Language(name)`                | `languageName`                                                                                |
+| `Value(name, value)`            | any argument, with a fixed value                                                              |
+| `Variable(name, settings => …)` | any argument, read from the feed's settings when it loads (`FeedItemId`, or `Parameters["…"]`) |
+
+#### Items
+
+`Item(typeName, …)` maps one type. The type can be the items' type, a member of a union of item types, or an interface the item types implement; map each type you want shown, and items of other types are skipped.
+
+| Method                     | Value                                                                                      |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `Heading(path)`            | Text                                                                                       |
+| `DescriptionHtml(path)`    | Rich text                                                                                  |
+| `PublishedAt(path)`        | Date or date and time. Falls back to `_system.firstPublished`.                             |
+| `CtaUrl(paths)`            | URL, or a page reference's `_system.url`. The first path with a value wins.                |
+| `CtaLabel(paths)`          | Text. Falls back to `CtaDefaultLabel()` ("Read more") when the item has a URL.             |
+| `Tags(path)`               | Taxonomy field (tag titles) or text                                                        |
+| `Image(paths)`             | Asset field (`_ContentItemAsset`), for example `image.imageFile`, or a URL                 |
+
+A path walks fields with dots. Through a collection it uses the first item, and through a union every member that has the field. The item ID is always `_system.id`.
+
+### RSS and Atom feeds
+
+`AddRss()` reads an RSS 2.0 or Atom feed. Give the URL in code with `Url()`, or in the feed's `EndpointUrl` setting. Each item's link becomes its call to action, labelled "Read more" (change it with `CtaLabel()`); categories become tags. The feed's title and description come from the feed unless `DisplayName` and `Description` are set. Feeds with a DTD are rejected.
+
+### Custom sources
+
+Implement `INewsFeedSource` to read a feed from anything else, and register it with `AddSource<T>("name")`. The source is created once, with its dependencies from the container:
+
+```csharp
+public sealed class ReleaseNotesSource(IReleaseNotesClient client) : INewsFeedSource
+{
+    public async Task<NewsFeedData> FetchAsync(NewsFeedSourceContext context, CancellationToken cancellationToken)
+    {
+        var notes = await client.GetLatestAsync(cancellationToken);
+
+        return new NewsFeedData("Release notes", string.Empty, [.. notes.Select(note =>
+            new NewsFeedItemData(note.Id, note.Title, note.Html, note.Date) { CtaUrl = note.Url, CtaLabel = "Details" })]);
+    }
+}
+```
+
+`context` carries the feed's name, its settings, and an `HttpClient` with the resilience handler. Throw `NewsFeedSourceException` for failures the page should show; other exceptions show a generic message and are logged. The library caches, sanitizes, sorts, and saves the result, so the source does not.
+
+### Content safety
+
+Feed content usually comes from another system, often another organization, so the library does not trust it. Before a feed is cached, it:
+
+- sanitizes `DescriptionHtml`: removes scripts, event handlers, `style`, `class`, and `id` attributes, forms, and links that are not `http`, `https`, or `mailto`; links open in a new tab with `rel="noopener noreferrer"`
+- keeps `CtaUrl` and `ImageUrl` only when they are absolute `http` or `https` URLs, and drops the call to action otherwise
+
+### Last good copy
+
+After each successful fetch, the library saves the feed to `App_Data/NewsFeed/{feed}/feed.json` under the application content root. When a later fetch fails, the page shows that copy with a warning instead of an empty feed, including after a restart. Only feed data is saved, never settings or tokens.
+
+If the file system is read-only, saving logs a warning and the feed keeps working without the fallback. Set `LastGoodCopyEnabled` to `false` to turn it off. Each application instance keeps its own copy.
+
+## Configuration reference
+
+Settings live under the `KenticoLabsNewsFeed` section in `appsettings.json`. `AddNewsFeed()` validates them on startup: every feed in `Feeds` must be registered in code, and every registered feed must have the settings its source needs.
+
+| Property              | Type   | Default | Description                                                                  |
+| --------------------- | ------ | ------- | ---------------------------------------------------------------------------- |
+| `Feeds`               | object | —       | Settings per feed, keyed by feed name.                                       |
+| `LastGoodCopyEnabled` | `bool` | `true`  | Save each successful fetch to `App_Data/NewsFeed` and show it when a fetch fails. |
+
+Feed settings:
+
+| Property               | Type     | Default | Description                                                                                     |
+| ---------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `DisplayName`          | `string` | —       | Feed title. Overrides the title from the source.                                                |
+| `Description`          | `string` | —       | Feed description. Overrides the description from the source.                                    |
+| `EndpointUrl`          | `string` | —       | GraphQL: the headless channel's endpoint (required). RSS: the feed URL, when `Url()` is not set. |
+| `BearerToken`          | `string` | —       | GraphQL: the headless channel's API key (required).                                             |
+| `FeedItemId`           | `string` | —       | ID of a single root item, for `Variable("id", settings => settings.FeedItemId)`.                |
+| `Parameters`           | object   | —       | Other values for `Variable()` or custom sources.                                                |
+| `CacheDurationMinutes` | `int`    | `5`     | How long a fetched feed is held in memory. Range: 1–1440.                                       |
+| `MaxItems`             | `int`    | `50`    | Most items shown. Range: 1–1000.                                                                |
+| `MaxItemsInAll`        | `int`    | —       | Most of this feed's items in **All feeds**, so a busy feed does not bury the others. Range: 1–1000. |
+
+The [DancingGoat example](../examples/DancingGoat/NewsFeedServiceCollectionExtensions.cs) registers three headless channel feeds that share one mapping, three RSS feeds, and a custom source.
+
 ## Admin page registration
 
 The admin page is registered via Xperience's `UIApplication` assembly attribute. You control identifiers, display names, icons, and the category it appears under.
@@ -59,19 +239,23 @@ Configure these through Xperience's standard role and permission management.
 
 To work on the admin client (the React UI) with the DancingGoat example, see [Contributing Setup](./Contributing-Setup.md).
 
-## How the feed is displayed
+## How the feeds are displayed
 
-The admin page renders two commands:
+The page loads every feed in parallel when it opens, from the cache when it can, so a slow feed does not hold up the others. It opens on the first registered feed.
 
-- **Load feed** — called automatically on first render. Returns cached data when available.
-- **Refresh feed** — forces a cache bypass and fetches live data from the source.
+The sidebar has:
 
-The React layout (`NewsFeedTemplate`) displays:
+- the selected feed's title and description
+- with two or more feeds, a feed switch: **All feeds**, then each feed with its item count. A feed that failed shows "Could not load", or "Showing saved copy" when it shows its [last good copy](#last-good-copy).
+- a tag filter: an item shows when it has any selected tag
+- a table of contents that groups items by month
+- **Refresh feed**, which fetches the selected feed again and skips the cache, and when it was last fetched
 
-- A header with the feed title and short description.
-- A table-of-contents sidebar grouping items by month.
-- A scrollable list of news cards, each showing the heading, description (rich text), optional call-to-action link, tags, and published date.
-- A status bar showing when data was last retrieved and whether it came from cache.
+**All feeds** merges every feed's items by date, labels each card with its feed, and takes at most `MaxItemsInAll` items from each feed. There, the button is **Refresh all feeds**.
+
+A failing feed shows its error or warning only in its own view (and in **All feeds**); the other feeds are not affected.
+
+Each card shows the item's heading, date, image, tags, description, and call to action.
 
 ## Upgrading from Kentico.Xperience.NewsFeed
 

@@ -244,3 +244,4 @@ Later: an optional item mapping `.AppliesTo("field")` that reads a version range
 
 - Slice 1 (branch `feat/feed-hardening`): sanitization, preview settings moved to the sample, last good copy (single feed `default`), tag filter.
 - Slice 2: see `implementation-spec-2.md`. Done: builder API, schema-driven GraphQL source, RSS/Atom source, feed pipeline, DancingGoat feeds. Deviations: settings optional for RSS (with `Url()`) and custom sources; the admin page shows the first feed; test project links the sample schema instead of copying it.
+- Slice 3: see `implementation-spec-3.md`. Done: feed switch, **All feeds** with `MaxItemsInAll`, per-feed load and refresh commands, card images. The switch shows item counts until slice 4 adds unread counts.
