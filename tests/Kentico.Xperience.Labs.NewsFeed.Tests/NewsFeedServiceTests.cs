@@ -63,7 +63,7 @@ public class NewsFeedServiceTests
     }
 
     [Test]
-    public async Task Caches_When_Host_Cache_Has_Size_Limit()
+    public async Task Caches_Apart_From_Host_Cache_With_Size_Limit()
     {
         FakeSource.Next = () => new NewsFeedData("T", "", [Item("a", 1)]);
         using var provider = new ServiceCollection()

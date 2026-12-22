@@ -39,7 +39,6 @@ public static class NewsFeedServiceCollectionExtensions
         var builder = new NewsFeedBuilder();
         configure(builder);
 
-        services.AddMemoryCache();
         services.TryAddSingleton(TimeProvider.System);
 
         foreach (var registration in builder.Registrations)

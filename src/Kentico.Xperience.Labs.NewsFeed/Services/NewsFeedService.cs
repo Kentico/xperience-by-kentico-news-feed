@@ -11,13 +11,15 @@ namespace Kentico.Xperience.Labs.NewsFeed.Services;
 /// Runs every feed through the same pipeline: memory cache, source fetch, last good copy on failure,
 /// then sanitization, IDs, sorting, and the item limit.
 /// </summary>
-internal sealed class NewsFeedService : INewsFeedService
+internal sealed class NewsFeedService : INewsFeedService, IDisposable
 {
     private const string GenericError = "The feed could not be loaded.";
 
     private readonly Dictionary<string, INewsFeedSource> sources;
     private readonly IOptionsMonitor<NewsFeedOptions> options;
-    private readonly IMemoryCache cache;
+    // Private, not the host's IMemoryCache: a few feeds of up to 10 MB each must not count against (or be
+    // rejected by) the host's cache size policy
+    private readonly MemoryCache cache = new(new MemoryCacheOptions());
     private readonly IHttpClientFactory httpClientFactory;
     private readonly LastGoodCopyStore lastGoodCopy;
     private readonly TimeProvider timeProvider;
@@ -27,7 +29,6 @@ internal sealed class NewsFeedService : INewsFeedService
         NewsFeedRegistrations registrations,
         IServiceProvider serviceProvider,
         IOptionsMonitor<NewsFeedOptions> options,
-        IMemoryCache cache,
         IHttpClientFactory httpClientFactory,
         LastGoodCopyStore lastGoodCopy,
         TimeProvider timeProvider,
@@ -36,7 +37,6 @@ internal sealed class NewsFeedService : INewsFeedService
         FeedNames = [.. registrations.All.Select(registration => registration.Name)];
         sources = registrations.All.ToDictionary(registration => registration.Name, registration => registration.CreateSource(serviceProvider), StringComparer.Ordinal);
         this.options = options;
-        this.cache = cache;
         this.httpClientFactory = httpClientFactory;
         this.lastGoodCopy = lastGoodCopy;
         this.timeProvider = timeProvider;
@@ -72,12 +72,7 @@ internal sealed class NewsFeedService : INewsFeedService
             var context = new NewsFeedSourceContext(feedName, settings, httpClientFactory.CreateClient(HttpClientName(feedName)));
             var data = Prepare(feedName, settings, await source.FetchAsync(context, cancellationToken));
 
-            // Size 1: a host cache with a SizeLimit rejects entries without a size
-            cache.Set(cacheKey, data, new MemoryCacheEntryOptions
-            {
-                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(settings.CacheDurationMinutes),
-                Size = 1,
-            });
+            cache.Set(cacheKey, data, TimeSpan.FromMinutes(settings.CacheDurationMinutes));
             if (currentOptions.LastGoodCopyEnabled)
             {
                 await lastGoodCopy.SaveAsync(feedName, data, cancellationToken);
@@ -142,4 +137,6 @@ internal sealed class NewsFeedService : INewsFeedService
 
         return Convert.ToHexStringLower(bytes)[..32];
     }
+
+    public void Dispose() => cache.Dispose();
 }
