@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>FeedEventsBusinessBrewing</CodeName>
+    <GUID>2f75cb78-4f6e-4521-ab4a-470845c03c3c</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataFirstPublishedWhen>2026-12-21 02:00:50Z</ContentItemCommonDataFirstPublishedWhen>
+  <ContentItemCommonDataGUID>b6175d45-876f-4274-815b-69036d9babce</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
+  <ContentItemCommonDataLastPublishedWhen>2026-12-21 02:00:50Z</ContentItemCommonDataLastPublishedWhen>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemReferences>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>f801a375-f655-4f29-84f2-8805c855ed1a</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>43af6926-4c76-462c-8b78-8fb5ee8de214</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>b6175d45-876f-4274-815b-69036d9babce</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>BrewYourBusiness-bqgfzgee</CodeName>
+        <GUID>044fb867-f470-490d-af82-6779ae5d1fd5</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+  </ContentItemReferences>
+</cms.contentitemcommondata>

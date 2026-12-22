@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedEventsCuppingWorkshop</CodeName>
+    <GUID>9ae4cce1-0bb4-44aa-ad0c-00f57874f040</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>5e51d8fc-43b6-402a-877a-d10f353962d0</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>bd4877bf-6bf2-489d-984e-1ce78fec13f4</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>EventsFeed</CodeName>
+      <GUID>ad60a795-130f-49d2-b914-4e286c46e3ec</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedEventsCuppingWorkshop</HeadlessItemName>
+</cms.headlessitem>

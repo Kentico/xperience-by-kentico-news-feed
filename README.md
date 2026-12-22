@@ -20,20 +20,19 @@ Example uses:
 - News and insights from a digital agency, delivered into their client's Xperience projects.
 - Internal "intranet"-style company updates and news.
 
-The library adds an administration page that shows a news feed. You supply the feed data by implementing `INewsFeedService`. The DancingGoat example in this repository reads the feed from an Xperience headless channel with GraphQL.
+The library adds an administration page that shows news feeds. It reads feeds from Xperience headless channels (you map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema), from RSS and Atom feeds, or from your own source. It caches feeds, sanitizes their content, and keeps a copy of each feed on disk to show when the source is down. With several feeds, the page switches between them or shows them all in one list. It marks new items and remembers, per user and in the browser only, which items each user has seen and opened.
 
 Limitations:
 
-- The library does not fetch feed data itself; you write the `INewsFeedService` implementation (the DancingGoat example is a starting point).
-- The page shows one feed. Each site registers the page once, with its own name, category, and icon.
+- Each site registers the page once, with its own name, category, and icon.
 
 ## Screenshots
 
 ![News Feed highlighted in the Xperience administration dashboard](./images/administration-dashboard-news-feed-highlight.jpg)
 
-![News Feed administration page](./images/administration-news-feed.jpg)
+![News Feed page with the feed dropdown open, showing new item counts](./images/screenshots/admin-news-feed.png)
 
-![News Feed headless item editing](./images/news-feed-headless-item-edit.jpg)
+![All feeds view, with New badges and each card labelled by its feed](./images/screenshots/admin-news-feed-all.png)
 
 ## Requirements
 
@@ -51,7 +50,7 @@ Limitations:
 
 ### Other requirements
 
-This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository includes a headless channel and a headless item for a news feed.
+This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository reads three headless channels, three RSS feeds, and a custom source.
 
 ## Package Installation
 
@@ -65,24 +64,36 @@ The `.Admin` package depends on the core package, `Kentico.Xperience.Labs.NewsFe
 
 ## Quick Start
 
-1. Implement `INewsFeedService`. A working example is [examples/DancingGoat/Services/NewsFeedGraphqlService.cs](./examples/DancingGoat/Services/NewsFeedGraphqlService.cs).
+1. Export your headless channel's GraphQL schema and embed it in your project ([Export the schema](./docs/Usage-Guide.md#export-the-schema)).
 
-1. Register the services in `Program.cs`:
+1. Register your feeds in `Program.cs`:
 
    ```csharp
    using Kentico.Xperience.Labs.NewsFeed;
 
-   builder.Services.AddNewsFeed<YourNewsFeedService>(builder.Configuration);
+   builder.Services.AddNewsFeed(builder.Configuration, feeds => feeds
+       .AddGraphQL("news", source => source
+           .Schema(typeof(Program).Assembly, "NewsFeed.news.graphql")
+           .Root("acmeNewsItemCollection", args => args.Take(50).Sort("newsItemPublishedDate", descending: true))
+           .Item("AcmeNewsItem", item => item
+               .Heading("newsItemTitle")
+               .DescriptionHtml("newsItemSummary")
+               .PublishedAt("newsItemPublishedDate")
+               .Tags("newsItemTags")))
+       .AddRss("security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml")));
    ```
 
-1. Add the `KenticoLabsNewsFeed` section to `appsettings.json`:
+1. Add the settings of each headless channel feed to `appsettings.json`:
 
    ```json
    "KenticoLabsNewsFeed": {
-     "EndpointUrl": "https://<your-headless-endpoint>/graphql/<channel-guid>",
-     "FeedItemId": "<headless-item-guid>",
-     "BearerToken": "<headless-api-key>",
-     "CacheDurationMinutes": 5
+     "Feeds": {
+       "news": {
+         "DisplayName": "Acme news",
+         "EndpointUrl": "https://<your-site>/graphql/<channel-guid>",
+         "BearerToken": "<headless-api-key>"
+       }
+     }
    }
    ```
 
@@ -113,8 +124,8 @@ Version 3.0.0 moves the library to Kentico Labs names. It is a breaking change:
 | --------------------------- | -------------------------------------------------------------- | --------------------------------------------------- |
 | NuGet packages              | `Kentico.Xperience.NewsFeed`, `Kentico.Xperience.NewsFeed.Admin` | `Kentico.Xperience.Labs.NewsFeed`, `Kentico.Xperience.Labs.NewsFeed.Admin` |
 | Namespaces                  | `Kentico.Xperience.NewsFeed.*`                                 | `Kentico.Xperience.Labs.NewsFeed.*`                 |
-| `AddNewsFeed<T>()` namespace | `Microsoft.Extensions.DependencyInjection`                    | `Kentico.Xperience.Labs.NewsFeed`                   |
-| Configuration section       | `Kentico:NewsFeed`                                             | `KenticoLabsNewsFeed`                               |
+| Feed data                   | your `INewsFeedService` implementation                         | `AddNewsFeed(configuration, feeds => …)`: headless channel mapping, RSS, or `INewsFeedSource` |
+| Configuration section       | `Kentico:NewsFeed`                                             | `KenticoLabsNewsFeed:Feeds:<feed name>`             |
 | Admin client template path  | `@kentico/xperience-integrations-news-feed-web-admin/NewsFeed` | `@kentico/xperience-labs-news-feed-admin/NewsFeed`  |
 | Minimum Xperience version   | 31.2.1                                                         | 32.0.0                                              |
 

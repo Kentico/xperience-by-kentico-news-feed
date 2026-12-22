@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlesschannel>
+  <HeadlessChannelChannelID>
+    <CodeName>ProductUpdatesFeed</CodeName>
+    <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </HeadlessChannelChannelID>
+  <HeadlessChannelGUID>8b049f5a-ca87-4d12-a25f-0b0754072450</HeadlessChannelGUID>
+  <HeadlessChannelPreviewURL />
+  <HeadlessChannelPrimaryContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </HeadlessChannelPrimaryContentLanguageID>
+</cms.headlesschannel>

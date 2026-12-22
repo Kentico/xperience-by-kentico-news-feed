@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedProductsFilters</CodeName>
+    <GUID>77d7cfc6-bc4a-4479-8da5-8f56efb69d9b</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>b1a8d2fe-ffe8-4d76-95b2-26dbe2187bdf</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>8b049f5a-ca87-4d12-a25f-0b0754072450</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>ProductUpdatesFeed</CodeName>
+      <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedProductsFilters</HeadlessItemName>
+</cms.headlessitem>

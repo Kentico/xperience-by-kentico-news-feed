@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedNewsDonations</CodeName>
+    <GUID>6d541043-ec6c-46f4-ac1a-0937b64cb93f</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>07b777e2-7437-45ad-baad-ddfb1856b286</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>111e78a6-bbd7-4be0-b5bf-221416fae0ae</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>NewsFeed</CodeName>
+      <GUID>b0442e0b-ca77-483a-93c7-1418e9fa4e3e</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedNewsDonations</HeadlessItemName>
+</cms.headlessitem>

@@ -1,0 +1,17 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitem>
+  <ContentItemChannelID>
+    <CodeName>ProductUpdatesFeed</CodeName>
+    <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </ContentItemChannelID>
+  <ContentItemContentTypeID>
+    <CodeName>DancingGoat.FeedItem</CodeName>
+    <GUID>c39b4f8e-cfc7-4d8d-ad29-91e9f0fd9bf4</GUID>
+    <ObjectType>cms.contenttype</ObjectType>
+  </ContentItemContentTypeID>
+  <ContentItemGUID>a31cb50d-bc10-490e-a3bc-4a1744d765a1</ContentItemGUID>
+  <ContentItemIsReusable>False</ContentItemIsReusable>
+  <ContentItemIsSecured>False</ContentItemIsSecured>
+  <ContentItemName>FeedProductsBourbon</ContentItemName>
+</cms.contentitem>

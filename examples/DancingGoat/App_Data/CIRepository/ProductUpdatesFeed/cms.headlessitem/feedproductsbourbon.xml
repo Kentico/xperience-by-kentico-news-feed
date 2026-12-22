@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedProductsBourbon</CodeName>
+    <GUID>a31cb50d-bc10-490e-a3bc-4a1744d765a1</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>ea9381ce-2264-4bfe-9b3f-97ae1cddbd1d</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>8b049f5a-ca87-4d12-a25f-0b0754072450</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>ProductUpdatesFeed</CodeName>
+      <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedProductsBourbon</HeadlessItemName>
+</cms.headlessitem>

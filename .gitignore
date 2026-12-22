@@ -95,6 +95,9 @@ appsettings.*.local.json
 App_Data/*.mdf
 App_Data/*.ldf
 
+# News feed last good copy
+**/App_Data/NewsFeed/
+
 # =========================
 # Windows detritus
 # =========================

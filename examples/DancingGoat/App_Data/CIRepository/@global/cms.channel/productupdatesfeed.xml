@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.channel>
+  <ChannelDisplayName>Product Updates Feed</ChannelDisplayName>
+  <ChannelGUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</ChannelGUID>
+  <ChannelName>ProductUpdatesFeed</ChannelName>
+  <ChannelSize>Standard</ChannelSize>
+  <ChannelType>Headless</ChannelType>
+</cms.channel>

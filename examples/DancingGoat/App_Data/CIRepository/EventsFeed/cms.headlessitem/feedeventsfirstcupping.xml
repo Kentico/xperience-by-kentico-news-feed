@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedEventsFirstCupping</CodeName>
+    <GUID>f8d11747-f28d-428e-a950-37673c42ec5a</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>ba5856a4-5b07-45a7-a0da-da8a6f2c4852</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>bd4877bf-6bf2-489d-984e-1ce78fec13f4</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>EventsFeed</CodeName>
+      <GUID>ad60a795-130f-49d2-b914-4e286c46e3ec</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedEventsFirstCupping</HeadlessItemName>
+</cms.headlessitem>

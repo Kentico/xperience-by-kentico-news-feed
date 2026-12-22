@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>3b686a32-61af-4662-b074-71d3250afec9</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedProductsFilters</CodeName>
+      <GUID>77d7cfc6-bc4a-4479-8da5-8f56efb69d9b</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>3d6ee3b4-ab09-4e68-808b-ecb63aa7b703</ContentItemDataGUID>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"513288c1-d136-495c-adb6-9e602583cf4f"}]]]>
+  </FeedItemImage>
+  <FeedItemPublishedDate>2026-12-02 13:00:00Z</FeedItemPublishedDate>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Our AeroPress filters now come in packs of 350.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"058cc3c5-9c20-41a5-b017-f518e2d23325"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>New paper filters</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

@@ -5,6 +5,8 @@ import "./MenuItem.css";
 export const MenuItem = ({
   primaryLabel,
   secondaryLabel,
+  leading,
+  title,
   selected,
   disabled,
   className,
@@ -14,6 +16,7 @@ export const MenuItem = ({
     <button
       type="button"
       disabled={disabled}
+      title={title}
       onClick={onClick}
       className={cn(
         "MenuItem",
@@ -29,6 +32,7 @@ export const MenuItem = ({
             secondaryLabel && "MenuItem-bottomSpacing",
           )}
         >
+          {leading}
           {primaryLabel}
         </span>
         {secondaryLabel ? (

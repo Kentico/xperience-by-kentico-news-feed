@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>5be6fa68-f8c4-49e1-befb-6a0551452117</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedProductsAeroPress</CodeName>
+      <GUID>a0e5a64c-a10b-43ce-b0f7-f98dd8af2471</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>5185574f-9d87-4618-9638-94f5e82ce31a</ContentItemDataGUID>
+  <FeedItemCTALabel>Which brewing fits you</FeedItemCTALabel>
+  <FeedItemCTAPage>
+    <![CDATA[[{"Identifier":"b69db6f4-355b-4e5a-917b-541fba602213"}]]]>
+  </FeedItemCTAPage>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"1f81e4f8-5b31-4052-991f-b44aff87d5f7"}]]]>
+  </FeedItemImage>
+  <FeedItemPublishedDate>2026-12-18 13:00:00Z</FeedItemPublishedDate>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>The AeroPress is back, along with a bundle that includes a year of filters.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"8aab83ea-3adc-4fb7-94cf-0b3199cd93c4"},{"Identifier":"058cc3c5-9c20-41a5-b017-f518e2d23325"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>AeroPress back in stock</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

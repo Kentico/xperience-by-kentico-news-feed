@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>FeedNewsHolidayHours</CodeName>
+    <GUID>5a8e67b9-008d-41e4-b673-844f86692267</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataFirstPublishedWhen>2026-12-21 02:00:49Z</ContentItemCommonDataFirstPublishedWhen>
+  <ContentItemCommonDataGUID>686f2c48-a856-46b7-8bf7-8b71c01d191d</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
+  <ContentItemCommonDataLastPublishedWhen>2026-12-21 02:00:49Z</ContentItemCommonDataLastPublishedWhen>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemReferences>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>f801a375-f655-4f29-84f2-8805c855ed1a</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>99d56af0-f5bf-47ef-aa32-746f15ae27cb</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>686f2c48-a856-46b7-8bf7-8b71c01d191d</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>EthiopiaYirgacheffe_decaf-rdx2r0ni</CodeName>
+        <GUID>83d7e1e9-bafb-4eba-820e-33be30538aa1</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>f801a375-f655-4f29-84f2-8805c855ed1a</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>a10028ed-b8c0-4d84-ab56-dff3fee7757a</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>686f2c48-a856-46b7-8bf7-8b71c01d191d</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>KenyaGakuyuniAA-j2ujcs2m</CodeName>
+        <GUID>f284c286-b6d7-48b8-8241-72f27555f31e</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+  </ContentItemReferences>
+</cms.contentitemcommondata>

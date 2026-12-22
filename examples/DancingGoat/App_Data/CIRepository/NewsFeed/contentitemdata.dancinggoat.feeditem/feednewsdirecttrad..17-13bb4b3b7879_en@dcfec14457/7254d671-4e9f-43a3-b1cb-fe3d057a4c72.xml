@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>8c96b26c-2261-496a-b817-13bb4b3b7879</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedNewsDirectTrade</CodeName>
+      <GUID>8fd01c4b-f5cf-42dc-8b74-6edb75746988</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>7254d671-4e9f-43a3-b1cb-fe3d057a4c72</ContentItemDataGUID>
+  <FeedItemCTALabel>How coffee is processed</FeedItemCTALabel>
+  <FeedItemCTAPage>
+    <![CDATA[[{"Identifier":"69a5c969-8e18-4b57-a9cd-7ce089d0d059"}]]]>
+  </FeedItemCTAPage>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"dbc6030d-fc1c-4fb9-84f3-3a35b3fe3f02"}]]]>
+  </FeedItemImage>
+  <FeedItemPublishedDate>2026-11-20 19:00:00Z</FeedItemPublishedDate>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>All coffees we roast now come from farms we buy from directly. Read how processing shapes the cup.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"8ad92818-7698-4d4b-92dd-e94d69bf023c"},{"Identifier":"f4cca83d-7ab6-41ce-bd30-32dc4beabbfb"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>Every bean, traded directly</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

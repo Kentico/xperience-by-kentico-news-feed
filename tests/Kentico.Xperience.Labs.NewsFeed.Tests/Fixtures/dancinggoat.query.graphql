@@ -1,0 +1,71 @@
+query NewsFeed($v0: Int, $v1: _DancingGoatFeedItemSorter) {
+  dancingGoatFeedItemCollection(take: $v0, sort: $v1) {
+    items {
+      __typename
+      feedItemTitle
+      feedItemSummaryHTML
+      feedItemPublishedDate
+      feedItemCTALabel
+      feedItemCTAURL
+      feedItemCTAPage {
+        items {
+          ... on DancingGoatArticlePage {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatConfirmationPage {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatHomePage {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatLandingPage {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatProductPage {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatProductsSection {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatStore {
+            _system {
+              url
+            }
+          }
+          ... on DancingGoatShoppingCart {
+            _system {
+              url
+            }
+          }
+        }
+      }
+      feedItemTags {
+        name
+        title
+      }
+      feedItemImage {
+        items {
+          imageFile {
+            path
+          }
+        }
+      }
+      _system {
+        id
+        firstPublished
+      }
+    }
+  }
+}

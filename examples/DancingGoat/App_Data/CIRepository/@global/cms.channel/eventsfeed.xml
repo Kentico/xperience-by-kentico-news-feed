@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.channel>
+  <ChannelDisplayName>Events Feed</ChannelDisplayName>
+  <ChannelGUID>ad60a795-130f-49d2-b914-4e286c46e3ec</ChannelGUID>
+  <ChannelName>EventsFeed</ChannelName>
+  <ChannelSize>Standard</ChannelSize>
+  <ChannelType>Headless</ChannelType>
+</cms.channel>

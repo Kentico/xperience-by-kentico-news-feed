@@ -19,6 +19,9 @@
     <DefineConstants>$(DefineConstants);SEPARATED_ADMIN</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="NewsFeed\*.graphql" LogicalName="NewsFeed.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Kentico.Xperience.Labs.NewsFeed\Kentico.Xperience.Labs.NewsFeed.csproj" />
     <ProjectReference Include="..\..\src\Kentico.Xperience.Labs.NewsFeed.Admin\Kentico.Xperience.Labs.NewsFeed.Admin.csproj" />
   </ItemGroup>

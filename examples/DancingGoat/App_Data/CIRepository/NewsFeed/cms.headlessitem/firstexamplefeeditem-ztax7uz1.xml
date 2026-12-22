@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FirstExampleFeedItem-ztax7uz1</CodeName>
+    <GUID>d8890193-d804-4e25-86d2-206fe0bd160b</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>1a8a1a37-e07c-4915-bb3a-69202585053a</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>111e78a6-bbd7-4be0-b5bf-221416fae0ae</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>NewsFeed</CodeName>
+      <GUID>b0442e0b-ca77-483a-93c7-1418e9fa4e3e</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FirstExampleFeedItem-ztax7uz1</HeadlessItemName>
+</cms.headlessitem>

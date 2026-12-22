@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>FeedProductsAeroPress</CodeName>
+    <GUID>a0e5a64c-a10b-43ce-b0f7-f98dd8af2471</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataFirstPublishedWhen>2026-12-21 02:00:51Z</ContentItemCommonDataFirstPublishedWhen>
+  <ContentItemCommonDataGUID>5be6fa68-f8c4-49e1-befb-6a0551452117</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
+  <ContentItemCommonDataLastPublishedWhen>2026-12-21 02:00:51Z</ContentItemCommonDataLastPublishedWhen>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemReferences>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>44c1a81d-3420-4268-80b1-591c9a0655e6</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>ff2358fa-94d2-454a-80c9-34536b8f7528</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>5be6fa68-f8c4-49e1-befb-6a0551452117</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>AeroPress-8qdnn1oj</CodeName>
+        <GUID>1f81e4f8-5b31-4052-991f-b44aff87d5f7</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>7d109691-bbef-4710-bc6a-ceaae740a1e0</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>ec904c84-8c14-4133-b63c-c3e2c734df95</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>5be6fa68-f8c4-49e1-befb-6a0551452117</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>WhichBrewingFitsYou-a6ildi6t</CodeName>
+        <GUID>b69db6f4-355b-4e5a-917b-541fba602213</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+  </ContentItemReferences>
+</cms.contentitemcommondata>

@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlesschannel>
+  <HeadlessChannelChannelID>
+    <CodeName>EventsFeed</CodeName>
+    <GUID>ad60a795-130f-49d2-b914-4e286c46e3ec</GUID>
+    <ObjectType>cms.channel</ObjectType>
+  </HeadlessChannelChannelID>
+  <HeadlessChannelGUID>bd4877bf-6bf2-489d-984e-1ce78fec13f4</HeadlessChannelGUID>
+  <HeadlessChannelPreviewURL />
+  <HeadlessChannelPrimaryContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </HeadlessChannelPrimaryContentLanguageID>
+</cms.headlesschannel>

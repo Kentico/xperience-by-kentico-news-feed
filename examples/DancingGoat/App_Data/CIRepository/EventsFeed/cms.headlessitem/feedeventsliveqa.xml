@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedEventsLiveQa</CodeName>
+    <GUID>cdee0518-9df2-40d5-93b2-65fba657e024</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>67490dcd-0b2a-4bdd-944b-ac2c7c0b70c9</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>bd4877bf-6bf2-489d-984e-1ce78fec13f4</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>EventsFeed</CodeName>
+      <GUID>ad60a795-130f-49d2-b914-4e286c46e3ec</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedEventsLiveQa</HeadlessItemName>
+</cms.headlessitem>

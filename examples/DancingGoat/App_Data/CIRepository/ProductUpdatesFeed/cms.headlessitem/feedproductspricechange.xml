@@ -1,0 +1,19 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.headlessitem>
+  <HeadlessItemContentItemID>
+    <CodeName>FeedProductsPriceChange</CodeName>
+    <GUID>e9d42181-ea85-4f55-8205-cd8a0ae676f8</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </HeadlessItemContentItemID>
+  <HeadlessItemGUID>220bed72-5c60-4313-becc-cfa294cfd701</HeadlessItemGUID>
+  <HeadlessItemHeadlessChannelID>
+    <GUID>8b049f5a-ca87-4d12-a25f-0b0754072450</GUID>
+    <ObjectType>cms.headlesschannel</ObjectType>
+    <Parent>
+      <CodeName>ProductUpdatesFeed</CodeName>
+      <GUID>88e55e9b-8238-4516-a8cb-c217fbcdcacd</GUID>
+      <ObjectType>cms.channel</ObjectType>
+    </Parent>
+  </HeadlessItemHeadlessChannelID>
+  <HeadlessItemName>FeedProductsPriceChange</HeadlessItemName>
+</cms.headlessitem>

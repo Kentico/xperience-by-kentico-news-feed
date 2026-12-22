@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.tag>
+  <TagGUID>8aab83ea-3adc-4fb7-94cf-0b3199cd93c4</TagGUID>
+  <TagMetadata />
+  <TagName>Brewing</TagName>
+  <TagOrder>1</TagOrder>
+  <TagTaxonomyID>
+    <CodeName>FeedTopics</CodeName>
+    <GUID>5347f9b8-56dc-4094-b70a-9133af0f2e39</GUID>
+    <ObjectType>cms.taxonomy</ObjectType>
+  </TagTaxonomyID>
+  <TagTitle>Brewing</TagTitle>
+</cms.tag>

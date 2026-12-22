@@ -84,7 +84,7 @@ builder.Services.AddLocalization()
     });
 
 builder.Services.AddDancingGoatServices();
-builder.Services.AddNewsFeed<NewsFeedGraphqlService>(builder.Configuration);
+builder.Services.AddDancingGoatNewsFeeds(builder.Configuration);
 builder.Services.AddSingleton<IEmailActivityTrackingEvaluator, EmailActivityTrackingEvaluator>();
 
 ConfigureEmailBuilder(builder.Services);
@@ -119,6 +119,8 @@ app.UseAuthorization();
 app.UseStatusCodePagesWithReExecute("/error/{0}");
 
 app.Kentico().MapRoutes();
+
+app.MapNewsFeedDevSetup();
 
 app.MapControllerRoute(
    name: "error",

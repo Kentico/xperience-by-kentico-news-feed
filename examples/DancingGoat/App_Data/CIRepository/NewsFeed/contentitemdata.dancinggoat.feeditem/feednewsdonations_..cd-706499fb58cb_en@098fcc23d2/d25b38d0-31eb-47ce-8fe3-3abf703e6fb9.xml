@@ -1,0 +1,27 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<contentitemdata.dancinggoat.feeditem>
+  <ContentItemDataCommonDataID>
+    <GUID>7bcec17e-498e-4e63-bdcd-706499fb58cb</GUID>
+    <ObjectType>cms.contentitemcommondata</ObjectType>
+    <Parent>
+      <CodeName>FeedNewsDonations</CodeName>
+      <GUID>6d541043-ec6c-46f4-ac1a-0937b64cb93f</GUID>
+      <ObjectType>cms.contentitem</ObjectType>
+    </Parent>
+  </ContentItemDataCommonDataID>
+  <ContentItemDataGUID>d25b38d0-31eb-47ce-8fe3-3abf703e6fb9</ContentItemDataGUID>
+  <FeedItemCTALabel>Donate</FeedItemCTALabel>
+  <FeedItemCTAPage>
+    <![CDATA[[{"Identifier":"294d6b5d-46fd-4c7a-b0b6-99af3472b468"}]]]>
+  </FeedItemCTAPage>
+  <FeedItemImage>
+    <![CDATA[[{"Identifier":"637bfdc9-b1f9-4015-8268-459c6b2d5f23"}]]]>
+  </FeedItemImage>
+  <FeedItemSummaryHTML>
+    <![CDATA[<p>Until the end of January, we match every donation made in our cafés.</p>]]>
+  </FeedItemSummaryHTML>
+  <FeedItemTags>
+    <![CDATA[[{"Identifier":"8ad92818-7698-4d4b-92dd-e94d69bf023c"}]]]>
+  </FeedItemTags>
+  <FeedItemTitle>Donations doubled this winter</FeedItemTitle>
+</contentitemdata.dancinggoat.feeditem>

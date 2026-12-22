@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<cms.contentitemcommondata>
+  <ContentItemCommonDataContentItemID>
+    <CodeName>FeedEventsFirstCupping</CodeName>
+    <GUID>f8d11747-f28d-428e-a950-37673c42ec5a</GUID>
+    <ObjectType>cms.contentitem</ObjectType>
+  </ContentItemCommonDataContentItemID>
+  <ContentItemCommonDataContentLanguageID>
+    <CodeName>en</CodeName>
+    <GUID>e4a8fb12-ebc2-45d0-930f-c9fba2780c85</GUID>
+    <ObjectType>cms.contentlanguage</ObjectType>
+  </ContentItemCommonDataContentLanguageID>
+  <ContentItemCommonDataFirstPublishedWhen>2026-12-21 02:00:51Z</ContentItemCommonDataFirstPublishedWhen>
+  <ContentItemCommonDataGUID>0859ef32-3792-4677-beec-55c49f522f31</ContentItemCommonDataGUID>
+  <ContentItemCommonDataIsLatest>True</ContentItemCommonDataIsLatest>
+  <ContentItemCommonDataIsMainVariation>True</ContentItemCommonDataIsMainVariation>
+  <ContentItemCommonDataLastPublishedWhen>2026-12-21 02:00:51Z</ContentItemCommonDataLastPublishedWhen>
+  <ContentItemCommonDataVersionStatus>2</ContentItemCommonDataVersionStatus>
+  <ContentItemReferences>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>f801a375-f655-4f29-84f2-8805c855ed1a</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>fcfa0f6b-9d61-4dd4-b61a-24343ad91b9f</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>0859ef32-3792-4677-beec-55c49f522f31</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>OurFirstCuppingIsHere-t8ll79h8</CodeName>
+        <GUID>2b039eb6-312f-4008-8c4f-3d340d87532c</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+    <cms.contentitemreference>
+      <ContentItemReferenceGroupGUID>f801a375-f655-4f29-84f2-8805c855ed1a</ContentItemReferenceGroupGUID>
+      <ContentItemReferenceGUID>b7c79190-a6e9-4c66-b47e-f8c147cfb9ae</ContentItemReferenceGUID>
+      <ContentItemReferenceSourceCommonDataID>
+        <GUID>0859ef32-3792-4677-beec-55c49f522f31</GUID>
+        <ObjectType>cms.contentitemcommondata</ObjectType>
+      </ContentItemReferenceSourceCommonDataID>
+      <ContentItemReferenceTargetItemID>
+        <CodeName>ConnectTheCoffee-pcyqydpx</CodeName>
+        <GUID>fdc85786-40ce-4c4b-9fb8-1b615a621a49</GUID>
+        <ObjectType>cms.contentitem</ObjectType>
+      </ContentItemReferenceTargetItemID>
+    </cms.contentitemreference>
+  </ContentItemReferences>
+</cms.contentitemcommondata>
