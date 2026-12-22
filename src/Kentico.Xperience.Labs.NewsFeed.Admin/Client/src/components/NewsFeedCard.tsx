@@ -112,14 +112,19 @@ export const NewsFeedCard = ({
                 <span
                   className="cursor-default"
                   title={hiddenTags.join(", ")}
-                  aria-label={`${hiddenTags.length} more tags: ${hiddenTags.join(", ")}`}
                   data-testid="news-feed-item-more-tags"
                 >
-                  <Tag
-                    label={`+${hiddenTags.length}`}
-                    mode={TagMode.Light}
-                    readOnly
-                  />
+                  {/* aria-label is ignored on a plain span: screen readers get the hidden tags as text */}
+                  <span className="sr-only">
+                    {`${hiddenTags.length.toString()} more tags: ${hiddenTags.join(", ")}`}
+                  </span>
+                  <span aria-hidden="true">
+                    <Tag
+                      label={`+${hiddenTags.length}`}
+                      mode={TagMode.Light}
+                      readOnly
+                    />
+                  </span>
                 </span>
               ) : null}
             </div>
