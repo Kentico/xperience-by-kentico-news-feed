@@ -5,6 +5,7 @@ import "./MenuItem.css";
 export const MenuItem = ({
   primaryLabel,
   secondaryLabel,
+  leading,
   selected,
   disabled,
   className,
@@ -29,6 +30,7 @@ export const MenuItem = ({
             secondaryLabel && "MenuItem-bottomSpacing",
           )}
         >
+          {leading}
           {primaryLabel}
         </span>
         {secondaryLabel ? (

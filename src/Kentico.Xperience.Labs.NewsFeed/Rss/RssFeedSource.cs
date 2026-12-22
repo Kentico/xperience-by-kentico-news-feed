@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -22,9 +23,9 @@ public sealed class RssFeedSourceBuilder
     /// </summary>
     public RssFeedSourceBuilder Url(string feedUrl)
     {
-        if (!Uri.TryCreate(feedUrl, UriKind.Absolute, out _))
+        if (NewsFeedContentSanitizer.SanitizeUrl(feedUrl) is null)
         {
-            throw new ArgumentException("The feed URL must be absolute.", nameof(feedUrl));
+            throw new ArgumentException("The feed URL must be an absolute http or https URL.", nameof(feedUrl));
         }
 
         FeedUrl = feedUrl;
@@ -150,7 +151,7 @@ internal sealed partial class RssFeedSource(string? url, string ctaLabel) : INew
                 .FirstOrDefault(href => !string.IsNullOrWhiteSpace(href));
             var publishedAt = ParseDate(Text(entry.Element(atom + "published")) ?? Text(entry.Element(atom + "updated")));
             string id = Text(entry.Element(atom + "id")) ?? link ?? Hash(heading, publishedAt);
-            string description = Text(entry.Element(atom + "summary")) ?? Text(entry.Element(atom + "content")) ?? string.Empty;
+            string description = AtomHtml(entry.Element(atom + "summary")) ?? AtomHtml(entry.Element(atom + "content")) ?? string.Empty;
             var tags = entry.Elements(atom + "category").Select(element => ((string?)element.Attribute("label") ?? (string?)element.Attribute("term"))?.Trim());
 
             return CreateItem(id, heading, description, publishedAt, link, ctaLabel, tags);
@@ -176,6 +177,45 @@ internal sealed partial class RssFeedSource(string? url, string ctaLabel) : INew
             CtaLabel = hasLink ? ctaLabel : null,
             Tags = [.. tags.Where(tag => !string.IsNullOrWhiteSpace(tag)).Select(tag => tag!).Distinct(StringComparer.OrdinalIgnoreCase)],
         };
+    }
+
+    /// <summary>
+    /// An Atom text construct as HTML: <c>html</c> is HTML once decoded, <c>xhtml</c> is markup inside a div,
+    /// and <c>text</c> (the default) is plain text.
+    /// </summary>
+    private static string? AtomHtml(XElement? element)
+    {
+        if (element is null)
+        {
+            return null;
+        }
+
+        string? value = (string?)element.Attribute("type") switch
+        {
+            "html" => Text(element),
+            "xhtml" => XhtmlToHtml(element.Elements().FirstOrDefault()),
+            _ => Text(element) is { } text ? WebUtility.HtmlEncode(text) : null,
+        };
+
+        return string.IsNullOrEmpty(value) ? null : value;
+    }
+
+    // The markup inside an xhtml construct's div, without the XHTML namespace on every element
+    private static string? XhtmlToHtml(XElement? div)
+    {
+        if (div is null)
+        {
+            return null;
+        }
+
+        var copy = new XElement(div);
+        foreach (var descendant in copy.DescendantsAndSelf())
+        {
+            descendant.Name = descendant.Name.LocalName;
+            descendant.Attributes().Where(attribute => attribute.IsNamespaceDeclaration).Remove();
+        }
+
+        return string.Concat(copy.Nodes().Select(node => node.ToString(SaveOptions.DisableFormatting))).Trim();
     }
 
     private static string? Text(XElement? element)

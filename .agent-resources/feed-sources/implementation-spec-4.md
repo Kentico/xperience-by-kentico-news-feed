@@ -13,7 +13,7 @@ Scope: decision 4 and "Unread state" in `PLAN.md`. The page keeps opening on All
 - **Seen** (card was in view) and **read** (call to action opened) are separate. An item without a call to action (label and URL) or without a date is read once seen. "Opened" shows only for IDs in `readIds` (a click), not for items read through `lastSeenUtc`. Opening the call to action also counts as seen.
 - `lastSeenUtc`: items published at or before it are seen and read. An item without a date is new until seen.
 - First visit to a feed (no value): `lastSeenUtc` starts `FirstVisitNewItemDays` back (`KenticoLabsNewsFeed:FirstVisitNewItemDays`, default 30, range 0–3650, validated on start; `0`: every item is new, `lastSeenUtc` = epoch). The page sends it as `firstVisitNewItemDays`.
-- Size: IDs are stored as 53-bit hashes (cyrb53, base 36, at most 11 characters); each list keeps the newest 500; after a feed loads without error, IDs no longer in it are dropped, and seen IDs that `lastSeenUtc` covers; on page load, this user's keys for feeds that are no longer registered are removed. Other users' keys stay (their key is unknown).
+- Size: IDs are stored as 53-bit hashes (cyrb53, base 36, at most 11 characters); each list keeps the newest 1000 (largest `MaxItems`); after a feed loads without error, IDs no longer in it are dropped, and seen IDs that `lastSeenUtc` covers; on page load, this user's keys for feeds that are no longer registered are removed. Other users' keys stay (their key is unknown).
 - Other tabs: a `storage` event for one of this user's keys reloads that feed's state.
 
 ## UI

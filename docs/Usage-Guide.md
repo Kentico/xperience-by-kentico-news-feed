@@ -248,7 +248,7 @@ The sidebar has:
 
 - the feed title, or with two or more feeds a **Feed** dropdown: **All feeds**, then each feed with its item count and how many items are new ("3 new · 12 items"). A feed that failed shows "Could not load" in red, or "Showing saved copy" when it shows its [last good copy](#last-good-copy).
 - a tag filter: an item shows when it has any selected tag
-- a table of contents that groups items by month, with a dot before new items and a ring before items whose call to action has not been opened
+- a table of contents that groups items by month, with a dot before new items and a ring before items whose call to action has not been opened (hovering either one explains it)
 - **Refresh feed**, which fetches the selected feed again and skips the cache, and when it was last fetched
 - **Mark all as read** (see [New and read items](#new-and-read-items))
 
@@ -269,7 +269,7 @@ The page keeps track, for each user, of the items they have seen and read:
 - On a user's first visit to a feed, items older than `FirstVisitNewItemDays` (default 30) count as seen and read, so a feed's whole history does not show as new. Set it to `0` to show every item as new. It applies only to users with no state yet for that feed.
 - **Mark all as read** marks every item of the feeds in view seen and read, and keeps the "Opened" marks. Items that arrive later with a newer date are new again. In **All feeds** it waits until every feed has loaded.
 
-The state lives only in the browser's local storage, one key per feed and user: `kentico-labs-news-feed:{feed}:{user key}`. The user key is an HMAC-SHA256 of the user's GUID keyed with the site's `CMSHashStringSalt`, so the GUID is not stored and another user of the same browser has separate state. Nothing is sent to the server, nothing is cleared on sign-out, and the state does not follow the user to another browser. To keep it small, item IDs are stored as short hashes, each list keeps at most 500 IDs, IDs of items that left the feed are dropped, and the user's keys for feeds that are no longer registered are removed.
+The state lives only in the browser's local storage, one key per feed and user: `kentico-labs-news-feed:{feed}:{user key}`. The user key is an HMAC-SHA256 of the user's GUID keyed with the site's `CMSHashStringSalt`, so the GUID is not stored and another user of the same browser has separate state. Nothing is sent to the server, nothing is cleared on sign-out, and the state does not follow the user to another browser. To keep it small, item IDs are stored as short hashes, each list keeps at most 1,000 IDs (the largest `MaxItems`), IDs of items that left the feed are dropped, and the user's keys for feeds that are no longer registered are removed.
 
 ## Upgrading from Kentico.Xperience.NewsFeed
 

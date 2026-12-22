@@ -130,9 +130,7 @@
   }
 
   /* Table of contents: a dot before new entries, a ring before seen entries not opened yet */
-  .pnf-toc-new .MenuItem-primaryLabel::before,
-  .pnf-toc-unopened .MenuItem-primaryLabel::before {
-    content: "";
+  .pnf-toc-marker {
     display: inline-block;
     box-sizing: border-box;
     width: 0.5rem;
@@ -143,7 +141,7 @@
     border: 1.5px solid var(--pnf-accent-strong);
   }
 
-  .pnf-toc-new .MenuItem-primaryLabel::before {
+  .pnf-toc-marker[data-filled] {
     background: var(--pnf-accent-strong);
   }
 

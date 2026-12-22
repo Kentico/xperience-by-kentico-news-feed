@@ -31,13 +31,19 @@ namespace DancingGoat;
 /// Integration writes them to the CI repository. The Management API cannot create headless items, so this
 /// uses Xperience's internal headless item API.</item>
 /// </list>
-/// Without <c>?replace=true</c> on the seed, both only add what is missing. They are mapped only in the Development and CI environments, and answer only loopback requests.
+/// Without <c>?replace=true</c> on the seed, both only add what is missing. They are mapped only in the Development and CI environments, and answer only loopback requests that send the <c>X-News-Feed-Dev-Setup</c> header (blocks cross-site requests from pages in the developer's browser).
 /// </summary>
 public static class NewsFeedDevSetup
 {
     private const string ADMIN_USER_NAME = "administrator";
     private const string LANGUAGE_NAME = "en";
     private const string FEEDS_SECTION = "KenticoLabsNewsFeed:Feeds";
+
+    /// <summary>
+    /// Header every request must send. A cross-site page cannot add a custom header without a CORS preflight,
+    /// which this site does not allow, so a page the developer opens cannot call the endpoints.
+    /// </summary>
+    public const string REQUIRED_HEADER = "X-News-Feed-Dev-Setup";
 
 
     /// <summary>
@@ -54,6 +60,7 @@ public static class NewsFeedDevSetup
         var group = app.MapGroup("/dev/news-feed")
             .AddEndpointFilter(async (context, next) =>
                 context.HttpContext.Connection.RemoteIpAddress is { } ip && System.Net.IPAddress.IsLoopback(ip)
+                    && context.HttpContext.Request.Headers.ContainsKey(REQUIRED_HEADER)
                     ? await next(context)
                     : Results.NotFound());
 

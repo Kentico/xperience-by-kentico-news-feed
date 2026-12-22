@@ -41,7 +41,8 @@ internal static class GraphQLResponseMapper
             mapping.Values.TryGetValue(value, out var paths) ? First(element, paths) : null;
 
         var publishedAt = ParseDate(Value(GraphQLItemValue.PublishedAt)) ?? ParseDate(First(element, [mapping.FirstPublished]));
-        string? ctaUrl = Value(GraphQLItemValue.CtaUrl);
+        // Page URLs are relative to the site; the sanitizer keeps only absolute ones
+        string? ctaUrl = ResolveUrl(Value(GraphQLItemValue.CtaUrl), endpoint);
         string? ctaLabel = ctaUrl is null ? null : Value(GraphQLItemValue.CtaLabel) ?? mapping.DefaultCtaLabel;
         var tags = mapping.Values.TryGetValue(GraphQLItemValue.Tags, out var tagPaths)
             ? tagPaths.SelectMany(path => All(element, path)).Distinct(StringComparer.OrdinalIgnoreCase).ToList()

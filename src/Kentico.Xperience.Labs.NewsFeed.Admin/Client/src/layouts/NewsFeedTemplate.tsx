@@ -70,6 +70,20 @@ interface RefreshFeedResult {
 
 // Feed names match [a-z0-9-]+, so null cannot collide with a feed
 const ALL_FEEDS = null;
+const NEW_ITEM_TOOLTIP = "New: not seen yet";
+const UNOPENED_ITEM_TOOLTIP = "Not opened yet";
+
+/** Dot (new) or ring (not opened) before a table of contents entry; the title explains it on hover. */
+const TocMarker = ({ label, filled }: { label: string; filled?: boolean }) => (
+  <span
+    className="pnf-toc-marker"
+    data-filled={filled ? "true" : undefined}
+    title={label}
+    data-testid="news-feed-toc-marker"
+  >
+    <span className="sr-only">{label}</span>
+  </span>
+);
 
 const getPublishedTimestamp = (item: NewsFeedItem): number | null => {
   if (!item.publishedAtUtc) {
@@ -224,11 +238,27 @@ export const NewsFeedTemplate = ({
     [feeds, selected, allFeedsItems],
   );
 
+  // The feeds Mark all as read covers: every item of the feeds in view, not only those All feeds shows.
+  // A feed that failed without a saved copy has no items to mark, and marking it would hide items it
+  // has not shown yet.
+  const markableFeeds = React.useMemo(
+    () =>
+      (selected === ALL_FEEDS
+        ? [...feeds.values()]
+        : selectedFeed
+          ? [selectedFeed]
+          : []
+      ).filter((feed) => !feed.hasError || feed.isStale),
+    [feeds, selected, selectedFeed],
+  );
+
   // New or not yet read: what Mark all as read would change
   const viewPendingCount = React.useMemo(
     () =>
-      sortedItems.filter((item) => isItemNew(item) || !isItemRead(item)).length,
-    [sortedItems, isItemNew, isItemRead],
+      markableFeeds
+        .flatMap((feed) => feed.items)
+        .filter((item) => isItemNew(item) || !isItemRead(item)).length,
+    [markableFeeds, isItemNew, isItemRead],
   );
 
   const failedFeeds = React.useMemo(
@@ -318,17 +348,9 @@ export const NewsFeedTemplate = ({
     }
   }, [executeCommand, selected, storeFeeds]);
 
-  // Every item of the feeds in view, not only those All feeds shows
   const handleMarkAllRead = React.useCallback(() => {
-    markFeedsRead(
-      (selected === ALL_FEEDS
-        ? [...feeds.values()]
-        : selectedFeed
-          ? [selectedFeed]
-          : []
-      ).map(({ name, items }) => ({ name, items })),
-    );
-  }, [feeds, selected, selectedFeed, markFeedsRead]);
+    markFeedsRead(markableFeeds.map(({ name, items }) => ({ name, items })));
+  }, [markableFeeds, markFeedsRead]);
 
   const handleItemSeen = React.useCallback(
     (target: { feedName: string; id: string }) => {
@@ -546,12 +568,12 @@ export const NewsFeedTemplate = ({
                                 : undefined
                             }
                             selected={activeTocIndex === index}
-                            className={
-                              isItemNew(item)
-                                ? "pnf-toc-new"
-                                : isItemRead(item)
-                                  ? undefined
-                                  : "pnf-toc-unopened"
+                            leading={
+                              isItemNew(item) ? (
+                                <TocMarker label={NEW_ITEM_TOOLTIP} filled />
+                              ) : isItemRead(item) ? undefined : (
+                                <TocMarker label={UNOPENED_ITEM_TOOLTIP} />
+                              )
                             }
                             onClick={() => {
                               handleTocItemClick(index);

@@ -33,7 +33,7 @@ export default defineConfig({
   projects: [
     {
       name: "admin-setup",
-      testMatch: /[\\/]admin[\\/]auth\.setup\.ts/,
+      testMatch: /[\\/]admin[\\/].*\.setup\.ts/,
     },
     {
       name: "screenshots",

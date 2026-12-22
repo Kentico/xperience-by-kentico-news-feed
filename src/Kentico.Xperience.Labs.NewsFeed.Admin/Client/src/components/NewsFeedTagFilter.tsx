@@ -27,25 +27,24 @@ export const NewsFeedTagFilter = ({
 
   return (
     <fieldset
-      className="space-y-2 border-t border-[var(--pnf-border)] pt-3"
+      className="relative space-y-2 border-t border-[var(--pnf-border)] pt-3"
       data-testid="news-feed-tag-filter"
     >
-      <div className="flex items-center justify-between">
-        <legend className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-low-emphasis)]">
-          Filter by tag
-        </legend>
-        {selectedTags.size > 0 ? (
-          <button
-            type="button"
-            className="cursor-pointer text-xs text-[var(--pnf-accent)] hover:underline"
-            onClick={onClear}
-          >
-            Clear
-          </button>
-        ) : null}
-      </div>
+      {/* The legend is the fieldset's first child so it names the group; Clear is positioned beside it */}
+      <legend className="float-left w-full text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-text-low-emphasis)]">
+        Filter by tag
+      </legend>
+      {selectedTags.size > 0 ? (
+        <button
+          type="button"
+          className="absolute right-0 top-3 cursor-pointer text-xs text-[var(--pnf-accent)] hover:underline"
+          onClick={onClear}
+        >
+          Clear
+        </button>
+      ) : null}
 
-      <div className="max-h-40 space-y-1 overflow-y-auto pr-1">
+      <div className="clear-left max-h-40 space-y-1 overflow-y-auto pr-1">
         {tags.map(({ tag, count }) => (
           <Checkbox
             key={tag}

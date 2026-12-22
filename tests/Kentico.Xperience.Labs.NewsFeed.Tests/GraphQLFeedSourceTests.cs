@@ -69,7 +69,7 @@ public class GraphQLFeedSourceTests
             Assert.That(first.Heading, Is.EqualTo("Holiday hours"));
             Assert.That(first.DescriptionHtml, Is.EqualTo("<p>Open late</p>"));
             Assert.That(first.PublishedAtUtc, Is.EqualTo(new DateTimeOffset(2026, 12, 1, 14, 0, 0, TimeSpan.Zero)));
-            Assert.That(first.CtaUrl, Is.EqualTo("/en/articles/holiday"), "falls back to the CTA page URL");
+            Assert.That(first.CtaUrl, Is.EqualTo("https://cms.example.com/en/articles/holiday"), "falls back to the CTA page URL, resolved against the endpoint");
             Assert.That(first.CtaLabel, Is.EqualTo("Read more"), "default label when the URL has none");
             Assert.That(first.Tags, Is.EqualTo(new[] { "Cafés", "Events" }));
             Assert.That(first.ImageUrl, Is.EqualTo("https://cms.example.com/getContentAsset/abc/image.jpg"));

@@ -1,8 +1,10 @@
-import type { MouseEventHandler } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 
 export interface MenuItemProps {
   readonly primaryLabel: string;
   readonly secondaryLabel?: string;
+  /** Shown before the primary label, for example a status marker. */
+  readonly leading?: ReactNode;
   readonly selected?: boolean;
   readonly disabled?: boolean;
   readonly className?: string;

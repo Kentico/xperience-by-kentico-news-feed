@@ -128,6 +128,8 @@ export const useReadState = (
         return;
       }
 
+      // Already in storage: the write effect must not echo it back to the other tab
+      savedRef.current.set(name, serializeReadState(state));
       setStates((current) => {
         if (!current.has(name)) {
           return current;

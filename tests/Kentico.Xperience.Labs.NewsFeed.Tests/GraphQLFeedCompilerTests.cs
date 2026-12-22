@@ -66,6 +66,24 @@ public class GraphQLFeedCompilerTests
     }
 
     [Test]
+    public void Value_Path_Through_Items_Field_Reads_Its_Own_Alias()
+    {
+        var feed = Fixtures.Compile(source => source
+            .Schema(Fixtures.Assembly, Fixtures.SchemaResource)
+            .Root("dancingGoatFeedItem", args => args.Variable("id", settings => settings.FeedItemId))
+            .Feed(f => f.Title("feedItemRelatedContent.articleTitle").Items("feedItemRelatedContent", args => args.Skip(1)))
+            .Item("DancingGoatArticlePage", item => item.Heading("articleTitle")));
+
+        string titleKey = feed.Title!.Steps[1].Key;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(titleKey, Is.Not.EqualTo("feedItemRelatedContent"), "the title selection has no skip, so it is aliased");
+            Assert.That(feed.Query, Does.Contain($"{titleKey}: feedItemRelatedContent {{"));
+        });
+    }
+
+    [Test]
     public void Union_Path_Keeps_Only_Members_That_Resolve()
     {
         var feed = Fixtures.Compile(source => Fixtures.FeedItemMapping(source));

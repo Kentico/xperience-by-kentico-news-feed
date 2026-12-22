@@ -221,9 +221,10 @@ internal sealed class GraphQLFeedCompiler
         var probe = Probe(type, names, 0)
             ?? throw Error($"{context} '{path}': {Explain(type, names, 0)}");
 
-        Apply(node, type, names, 0);
+        // Steps from the selections Apply wrote, not from the probe: a field may have an alias in the query
+        var steps = Apply(node, type, names, 0);
 
-        return new ValuePath(path, [.. prefix, .. probe.Steps], probe.Leaf);
+        return new ValuePath(path, [.. prefix, .. steps], probe.Leaf);
     }
 
     private sealed record ProbeResult(List<JsonStep> Steps, LeafKind Leaf);
@@ -267,20 +268,26 @@ internal sealed class GraphQLFeedCompiler
         return rest is null ? null : new ProbeResult([step, .. rest.Steps], rest.Leaf);
     }
 
-    private void Apply(SelectionNode node, SchemaType type, string[] names, int index)
+    /// <summary>
+    /// Adds the path's selections to the query and returns the JSON steps that read it (for a union, those of
+    /// the first possible type that has the path, as <see cref="Probe"/> picks).
+    /// </summary>
+    private List<JsonStep> Apply(SelectionNode node, SchemaType type, string[] names, int index)
     {
         if (BranchesToPossibleTypes(type, names[index]))
         {
+            List<JsonStep>? first = null;
             foreach (string possible in type.PossibleTypes)
             {
                 var possibleType = schema.Get(possible);
                 if (Probe(possibleType, names, index) is not null)
                 {
-                    Apply(node.Fragment(possible), possibleType, names, index);
+                    var branch = Apply(node.Fragment(possible), possibleType, names, index);
+                    first ??= branch;
                 }
             }
 
-            return;
+            return first ?? [];
         }
 
         var field = type.Fields[names[index]];
@@ -289,11 +296,11 @@ internal sealed class GraphQLFeedCompiler
         var next = isCollection ? element : named;
         var child = node.Field(field.Name);
         var target = isCollection ? child.Field("items") : child;
+        var step = new JsonStep(child.ResponseKey, isCollection);
 
         if (index < names.Length - 1)
         {
-            Apply(target, next, names, index + 1);
-            return;
+            return [step, .. Apply(target, next, names, index + 1)];
         }
 
         switch (LeafOf(next))
@@ -313,6 +320,8 @@ internal sealed class GraphQLFeedCompiler
             default:
                 break;
         }
+
+        return [step];
     }
 
     private string Explain(SchemaType type, string[] names, int index)

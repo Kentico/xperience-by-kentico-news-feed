@@ -68,9 +68,11 @@ public class RssFeedSourceTests
             Assert.That(feed.Items[0].CtaUrl, Is.EqualTo("https://example.com/entries/1"));
             Assert.That(feed.Items[0].PublishedAtUtc, Is.EqualTo(new DateTimeOffset(2026, 11, 30, 8, 0, 0, TimeSpan.Zero)));
             Assert.That(feed.Items[0].Tags, Is.EqualTo(new[] { "News" }));
+            Assert.That(feed.Items[0].DescriptionHtml, Is.EqualTo("First summary: a &lt;b&gt; tag"), "plain text is encoded");
             Assert.That(feed.Items[1].DescriptionHtml, Is.EqualTo("<p>Second content</p>"));
             Assert.That(feed.Items[1].PublishedAtUtc, Is.EqualTo(new DateTimeOffset(2026, 12, 2, 10, 0, 0, TimeSpan.Zero)));
             Assert.That(feed.Items[1].Tags, Is.EqualTo(new[] { "tips" }));
+            Assert.That(feed.Items[2].DescriptionHtml, Does.Contain("<p>One</p>").And.Contain(">Two <a href=\"https://example.com\">link</a></p>"), "xhtml keeps its markup");
         });
     }
 

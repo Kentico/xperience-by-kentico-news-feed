@@ -106,10 +106,10 @@ The DancingGoat page (**Product News** in the **Dancing Goat** category) reads t
 The CI repository does not hold API keys, so a restored database has none. Xperience stores only a hash of each key, so DancingGoat can add the committed keys to any database. With the site running (Development or CI environment), call:
 
 ```powershell
-Invoke-RestMethod -Method Post http://localhost:42790/dev/news-feed/keys
+Invoke-RestMethod -Method Post -Headers @{ "X-News-Feed-Dev-Setup" = "1" } http://localhost:42790/dev/news-feed/keys
 ```
 
-The sample feed items are in the CI repository. `POST /dev/news-feed/seed` creates any that are missing, and `?replace=true` recreates them after you change them in `examples/DancingGoat/NewsFeedDevSetup.cs`. Both endpoints answer only local requests. The Playwright `admin-setup` project calls the keys endpoint before the admin tests.
+The sample feed items are in the CI repository. `POST /dev/news-feed/seed` creates any that are missing, and `?replace=true` recreates them after you change them in `examples/DancingGoat/NewsFeedDevSetup.cs`. Both endpoints answer only local requests with the `X-News-Feed-Dev-Setup` header, so a web page open in your browser cannot call them. The Playwright `admin-setup` project calls the keys endpoint before the admin tests.
 
 The channels' exported schemas are in `examples/DancingGoat/NewsFeed/`. After changing `DancingGoat.FeedItem`, export them again (the endpoint must allow introspection):
 

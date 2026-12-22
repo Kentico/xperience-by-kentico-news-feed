@@ -33,7 +33,8 @@ interface StoredReadState {
 }
 
 const KEY_PREFIX = "kentico-labs-news-feed";
-const MAX_IDS = 500;
+// Matches the largest MaxItems, so a full feed never pushes out its own IDs
+const MAX_IDS = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The card shows a call to action only with both a label and a URL. */
@@ -272,7 +273,11 @@ export const markAllRead = (
     .slice(-MAX_IDS);
 
   return {
-    lastSeenUtc: timestamps.length > 0 ? Math.max(...timestamps) : now,
+    // Never moves back: items already covered by the cutoff stay read
+    lastSeenUtc: Math.max(
+      state.lastSeenUtc,
+      timestamps.length > 0 ? Math.max(...timestamps) : now,
+    ),
     seenIds: undated,
     // Kept: they show which calls to action were opened
     readIds: state.readIds,
