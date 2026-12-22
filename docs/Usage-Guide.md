@@ -56,7 +56,7 @@ dotnet add package Kentico.Xperience.Labs.NewsFeed
 
 ## Feeds
 
-Each feed has a name: lowercase letters, digits, and hyphens. The name keys the feed's settings under `KenticoLabsNewsFeed:Feeds` and its [last good copy](#last-good-copy). With two or more feeds, the page has a feed switch and an **All feeds** view (see [How the feeds are displayed](#how-the-feeds-are-displayed)).
+Each feed has a name: lowercase letters, digits, and hyphens. The name keys the feed's settings under `KenticoLabsNewsFeed:Feeds` and its [last good copy](#last-good-copy). With two or more feeds, the page has a feed dropdown and an **All feeds** view (see [How the feeds are displayed](#how-the-feeds-are-displayed)).
 
 Every feed goes through the same steps, whatever its source:
 
@@ -173,10 +173,11 @@ If the file system is read-only, saving logs a warning and the feed keeps workin
 
 Settings live under the `KenticoLabsNewsFeed` section in `appsettings.json`. `AddNewsFeed()` validates them on startup: every feed in `Feeds` must be registered in code, and every registered feed must have the settings its source needs.
 
-| Property              | Type   | Default | Description                                                                  |
-| --------------------- | ------ | ------- | ---------------------------------------------------------------------------- |
-| `Feeds`               | object | —       | Settings per feed, keyed by feed name.                                       |
-| `LastGoodCopyEnabled` | `bool` | `true`  | Save each successful fetch to `App_Data/NewsFeed` and show it when a fetch fails. |
+| Property                | Type   | Default | Description                                                                                                                                                            |
+| ----------------------- | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Feeds`                 | object | —       | Settings per feed, keyed by feed name.                                                                                                                                 |
+| `LastGoodCopyEnabled`   | `bool` | `true`  | Save each successful fetch to `App_Data/NewsFeed` and show it when a fetch fails.                                                                                      |
+| `FirstVisitNewItemDays` | `int`  | `30`    | On a user's first visit to a feed, items from this many past days show as new; older items count as seen and read. `0` shows every item as new. Range: 0–3650. |
 
 Feed settings:
 
@@ -241,21 +242,34 @@ To work on the admin client (the React UI) with the DancingGoat example, see [Co
 
 ## How the feeds are displayed
 
-The page loads every feed in parallel when it opens, from the cache when it can, so a slow feed does not hold up the others. It opens on the first registered feed.
+The page loads every feed in parallel when it opens, from the cache when it can, so a slow feed does not hold up the others. It opens on **All feeds**, or on the feed itself when there is only one.
 
 The sidebar has:
 
-- the selected feed's title and description
-- with two or more feeds, a feed switch: **All feeds**, then each feed with its item count. A feed that failed shows "Could not load", or "Showing saved copy" when it shows its [last good copy](#last-good-copy).
+- the feed title, or with two or more feeds a **Feed** dropdown: **All feeds**, then each feed with its item count and how many items are new ("3 new · 12 items"). A feed that failed shows "Could not load" in red, or "Showing saved copy" when it shows its [last good copy](#last-good-copy).
 - a tag filter: an item shows when it has any selected tag
-- a table of contents that groups items by month
+- a table of contents that groups items by month, with a dot before new items and a ring before items whose call to action has not been opened
 - **Refresh feed**, which fetches the selected feed again and skips the cache, and when it was last fetched
+- **Mark all as read** (see [New and read items](#new-and-read-items))
+
+The feed's description sits above its items. Picking another feed or tag scrolls both lists back to the top.
 
 **All feeds** merges every feed's items by date, labels each card with its feed, and takes at most `MaxItemsInAll` items from each feed. There, the button is **Refresh all feeds**.
 
 A failing feed shows its error or warning only in its own view (and in **All feeds**); the other feeds are not affected.
 
-Each card shows the item's heading, date, image, tags, description, and call to action.
+Each card shows the item's heading, date, image, tags, description, and call to action. A card shows up to three tags, tags picked in the tag filter first, and a **+N** tag whose tooltip lists the rest.
+
+### New and read items
+
+The page keeps track, for each user, of the items they have seen and read:
+
+- **New**: the item has not been seen. The card shows a **New** badge, which fades out once the card has been in view for one second (at least half of the card, or half of the pane for a tall card, while the browser tab is visible).
+- **Read**: the item's call to action was opened (click or middle click); the card then shows "✓ Opened". Only a click shows it: items counted as read because they are old or because of **Mark all as read** do not. An item without a call to action or without a date is read once it has been seen.
+- On a user's first visit to a feed, items older than `FirstVisitNewItemDays` (default 30) count as seen and read, so a feed's whole history does not show as new. Set it to `0` to show every item as new. It applies only to users with no state yet for that feed.
+- **Mark all as read** marks every item of the feeds in view seen and read, and keeps the "Opened" marks. Items that arrive later with a newer date are new again. In **All feeds** it waits until every feed has loaded.
+
+The state lives only in the browser's local storage, one key per feed and user: `kentico-labs-news-feed:{feed}:{user key}`. The user key is an HMAC-SHA256 of the user's GUID keyed with the site's `CMSHashStringSalt`, so the GUID is not stored and another user of the same browser has separate state. Nothing is sent to the server, nothing is cleared on sign-out, and the state does not follow the user to another browser. To keep it small, item IDs are stored as short hashes, each list keeps at most 500 IDs, IDs of items that left the feed are dropped, and the user's keys for feeds that are no longer registered are removed.
 
 ## Upgrading from Kentico.Xperience.NewsFeed
 

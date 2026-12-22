@@ -1,6 +1,11 @@
+using System.Security.Cryptography;
+using System.Text;
+
+using CMS.Helpers;
 using CMS.Membership;
 
 using Kentico.Xperience.Admin.Base;
+using Kentico.Xperience.Admin.Base.Authentication;
 using Kentico.Xperience.Labs.NewsFeed.Services;
 
 using Microsoft.Extensions.Options;
@@ -10,12 +15,15 @@ namespace Kentico.Xperience.Labs.NewsFeed.Admin;
 [UIPermission(SystemPermissions.VIEW)]
 [UIPermission(SystemPermissions.UPDATE)]
 [UIEvaluatePermission(SystemPermissions.VIEW)]
-public class NewsFeedTemplatePage(INewsFeedService newsFeedService, IOptionsMonitor<NewsFeedOptions> options)
+public class NewsFeedTemplatePage(
+    INewsFeedService newsFeedService,
+    IOptionsMonitor<NewsFeedOptions> options,
+    IAuthenticatedUserAccessor userAccessor)
     : Page<NewsFeedTemplateProperties>
 {
     private const string DefaultError = "The news feed could not be loaded.";
 
-    public override Task<NewsFeedTemplateProperties> ConfigureTemplateProperties(NewsFeedTemplateProperties properties)
+    public override async Task<NewsFeedTemplateProperties> ConfigureTemplateProperties(NewsFeedTemplateProperties properties)
     {
         var feeds = options.CurrentValue.Feeds;
 
@@ -27,7 +35,11 @@ public class NewsFeedTemplatePage(INewsFeedService newsFeedService, IOptionsMoni
             })
             .ToArray();
 
-        return Task.FromResult(properties);
+        var user = await userAccessor.Get();
+        properties.UserKey = user is null ? string.Empty : GetUserKey(user.UserGUID, ValidationHelper.HashStringSalt);
+        properties.FirstVisitNewItemDays = options.CurrentValue.FirstVisitNewItemDays;
+
+        return properties;
     }
 
     // The client calls this once per feed, in parallel. Failures show in the feed's own view, not as notifications.
@@ -77,6 +89,15 @@ public class NewsFeedTemplatePage(INewsFeedService newsFeedService, IOptionsMoni
         return failed.All(result => result.IsStale)
             ? response.AddWarningMessage(message)
             : response.AddErrorMessage(message);
+    }
+
+    // Keys the client's unread state in local storage. An HMAC, so the browser never holds the user GUID and the key
+    // cannot be computed without the site's salt.
+    private static string GetUserKey(Guid userGuid, string salt)
+    {
+        byte[] hash = HMACSHA256.HashData(Encoding.UTF8.GetBytes(salt), Encoding.UTF8.GetBytes(userGuid.ToString("N")));
+
+        return Convert.ToHexStringLower(hash);
     }
 
     private bool IsRegistered(string? feedName) =>
@@ -133,6 +154,16 @@ public sealed class NewsFeedTemplateProperties : TemplateClientProperties
     /// Registered feeds in registration order, so the client can draw the feed switch before any feed loads.
     /// </summary>
     public IReadOnlyList<NewsFeedSummaryClientProperties> Feeds { get; set; } = [];
+
+    /// <summary>
+    /// HMAC of the user GUID that keys the unread state in the browser's local storage. Empty without a user.
+    /// </summary>
+    public string UserKey { get; set; } = string.Empty;
+
+    /// <summary>
+    /// On a first visit, items from this many past days are new; <c>0</c>: every item. From <see cref="NewsFeedOptions.FirstVisitNewItemDays"/>.
+    /// </summary>
+    public int FirstVisitNewItemDays { get; set; }
 }
 
 public sealed class NewsFeedSummaryClientProperties

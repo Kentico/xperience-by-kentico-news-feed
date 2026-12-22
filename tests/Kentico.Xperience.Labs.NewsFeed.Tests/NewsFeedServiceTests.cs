@@ -183,6 +183,29 @@ public class NewsFeedServiceTests
         }));
     }
 
+    [TestCase("-1", false)]
+    [TestCase("3651", false)]
+    [TestCase("0", true)]
+    [TestCase("7", true)]
+    public void Validation_Checks_FirstVisitNewItemDays(string days, bool valid)
+    {
+        using var provider = BuildProvider(
+            feeds => feeds.AddSource<FakeSource>("custom"),
+            new() { ["KenticoLabsNewsFeed:FirstVisitNewItemDays"] = days });
+
+        void Read() => _ = provider.GetRequiredService<IOptions<NewsFeedOptions>>().Value;
+
+        if (valid)
+        {
+            Assert.DoesNotThrow(Read);
+        }
+        else
+        {
+            var ex = Assert.Throws<OptionsValidationException>(Read);
+            Assert.That(ex.Failures, Is.EqualTo(new[] { "KenticoLabsNewsFeed: The field FirstVisitNewItemDays must be between 0 and 3650." }));
+        }
+    }
+
     [Test]
     public void Validation_Passes_For_Complete_Settings()
     {

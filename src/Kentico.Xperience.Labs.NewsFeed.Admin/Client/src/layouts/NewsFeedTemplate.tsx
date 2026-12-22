@@ -10,6 +10,9 @@ import {
   ButtonColor,
   ButtonSize,
 } from "../components/design-system/Button/Button";
+import { cn } from "../lib/cn";
+import { useSeenOnView } from "../hooks/useSeenOnView";
+import { useReadState } from "../hooks/useReadState";
 import { MenuItem } from "../components/design-system/MenuItem";
 import {
   NotificationBarAlert,
@@ -51,6 +54,10 @@ interface NewsFeed {
 
 interface NewsFeedTemplateProps {
   feeds: FeedSummary[];
+  /** Keys the seen and read state in local storage. Empty: the state is not saved. */
+  userKey: string;
+  /** On a first visit, items from this many past days are new; 0: every item. */
+  firstVisitNewItemDays: number;
 }
 
 interface FeedCommandArguments {
@@ -93,7 +100,17 @@ const compareByDate = (a: NewsFeedItem, b: NewsFeedItem): number => {
   return bTime - aTime;
 };
 
-const getFeedStatus = (feed: NewsFeed | undefined): string => {
+const countLabel = (count: number, one: string, many: string): string =>
+  count === 1 ? `1 ${one}` : `${count.toString()} ${many}`;
+
+// "3 new · 12 items", or "12 items" with nothing new
+const withNew = (count: number, label: string): string =>
+  count > 0 ? `${count.toString()} new · ${label}` : label;
+
+const getFeedStatus = (
+  feed: NewsFeed | undefined,
+  newCount: number,
+): string => {
   if (!feed) {
     return "Loading…";
   }
@@ -102,13 +119,13 @@ const getFeedStatus = (feed: NewsFeed | undefined): string => {
     return feed.isStale ? "Showing saved copy" : "Could not load";
   }
 
-  return feed.items.length === 1
-    ? "1 item"
-    : `${feed.items.length.toString()} items`;
+  return withNew(newCount, countLabel(feed.items.length, "item", "items"));
 };
 
 export const NewsFeedTemplate = ({
   feeds: summaries,
+  userKey,
+  firstVisitNewItemDays,
 }: NewsFeedTemplateProps) => {
   const { uiLocale } = useGlobalization();
   const { executeCommand } = usePageCommandProvider();
@@ -116,9 +133,12 @@ export const NewsFeedTemplate = ({
     () => new Map(),
   );
   const [selected, setSelected] = React.useState<string | null>(
-    summaries[0]?.name ?? ALL_FEEDS,
+    // Open on All feeds; a single feed has no All feeds view.
+    summaries.length === 1 ? summaries[0].name : ALL_FEEDS,
   );
   const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const contentPaneRef = React.useRef<HTMLDivElement | null>(null);
+  const tocPaneRef = React.useRef<HTMLDivElement | null>(null);
   const [activeTocIndex, setActiveTocIndex] = React.useState<number | null>(
     null,
   );
@@ -127,14 +147,32 @@ export const NewsFeedTemplate = ({
   );
 
   const showAllFeeds = summaries.length > 1;
+  const feedNames = React.useMemo(
+    () => summaries.map(({ name }) => name),
+    [summaries],
+  );
+  const {
+    isItemNew,
+    isItemRead,
+    isItemOpened,
+    markItemsSeen,
+    markItemRead,
+    markFeedsRead,
+    pruneFeeds,
+  } = useReadState(feedNames, userKey, firstVisitNewItemDays);
 
-  const storeFeeds = React.useCallback((loaded: NewsFeed[]) => {
-    setFeeds((current) => {
-      const next = new Map(current);
-      loaded.forEach((feed) => next.set(feed.name, feed));
-      return next;
-    });
-  }, []);
+  const storeFeeds = React.useCallback(
+    (loaded: NewsFeed[]) => {
+      setFeeds((current) => {
+        const next = new Map(current);
+        loaded.forEach((feed) => next.set(feed.name, feed));
+        return next;
+      });
+      // Keep stored IDs to items still in the feed. A failed feed has no reliable item list.
+      pruneFeeds(loaded.filter((feed) => !feed.hasError));
+    },
+    [pruneFeeds],
+  );
 
   // Every feed loads on its own, so a slow feed does not hold up the others
   React.useEffect(() => {
@@ -164,20 +202,34 @@ export const NewsFeedTemplate = ({
   const isViewLoading =
     selected === ALL_FEEDS ? feeds.size === 0 : selectedFeed === undefined;
 
-  // The selected feed's items, or every loaded feed merged by date
-  const sortedItems = React.useMemo(() => {
-    if (selected !== ALL_FEEDS) {
-      return [...(feeds.get(selected)?.items ?? [])].sort(compareByDate);
-    }
+  // Every loaded feed merged by date, each limited to its maxItemsInAll
+  const allFeedsItems = React.useMemo(
+    () =>
+      [...feeds.values()]
+        .flatMap((feed) =>
+          [...feed.items]
+            .sort(compareByDate)
+            .slice(0, feed.maxItemsInAll ?? undefined),
+        )
+        .sort(compareByDate),
+    [feeds],
+  );
 
-    return [...feeds.values()]
-      .flatMap((feed) =>
-        [...feed.items]
-          .sort(compareByDate)
-          .slice(0, feed.maxItemsInAll ?? undefined),
-      )
-      .sort(compareByDate);
-  }, [feeds, selected]);
+  // The selected feed's items, or the All feeds items
+  const sortedItems = React.useMemo(
+    () =>
+      selected === ALL_FEEDS
+        ? allFeedsItems
+        : [...(feeds.get(selected)?.items ?? [])].sort(compareByDate),
+    [feeds, selected, allFeedsItems],
+  );
+
+  // New or not yet read: what Mark all as read would change
+  const viewPendingCount = React.useMemo(
+    () =>
+      sortedItems.filter((item) => isItemNew(item) || !isItemRead(item)).length,
+    [sortedItems, isItemNew, isItemRead],
+  );
 
   const failedFeeds = React.useMemo(
     () =>
@@ -212,7 +264,7 @@ export const NewsFeedTemplate = ({
       return {
         name,
         title: titleOf(name),
-        status: getFeedStatus(feed),
+        status: getFeedStatus(feed, feed?.items.filter(isItemNew).length ?? 0),
         hasError: feed?.hasError ?? false,
       };
     });
@@ -228,12 +280,21 @@ export const NewsFeedTemplate = ({
         status:
           failedCount > 0
             ? `${failedCount.toString()} of ${summaries.length.toString()} feeds failed`
-            : `${summaries.length.toString()} feeds`,
+            : withNew(
+                allFeedsItems.filter(isItemNew).length,
+                `${summaries.length.toString()} feeds`,
+              ),
         hasError: failedCount > 0,
       },
       ...entries,
     ];
-  }, [summaries, feeds, titleOf]);
+  }, [summaries, feeds, titleOf, allFeedsItems, isItemNew]);
+
+  // A new feed or tag selection shows a different list: start both panes at the top
+  React.useEffect(() => {
+    contentPaneRef.current?.scrollTo({ top: 0 });
+    tocPaneRef.current?.scrollTo({ top: 0 });
+  }, [selected, selectedTags]);
 
   const handleSelect = React.useCallback((name: string | null) => {
     setActiveTocIndex(null);
@@ -256,6 +317,25 @@ export const NewsFeedTemplate = ({
       setIsRefreshing(false);
     }
   }, [executeCommand, selected, storeFeeds]);
+
+  // Every item of the feeds in view, not only those All feeds shows
+  const handleMarkAllRead = React.useCallback(() => {
+    markFeedsRead(
+      (selected === ALL_FEEDS
+        ? [...feeds.values()]
+        : selectedFeed
+          ? [selectedFeed]
+          : []
+      ).map(({ name, items }) => ({ name, items })),
+    );
+  }, [feeds, selected, selectedFeed, markFeedsRead]);
+
+  const handleItemSeen = React.useCallback(
+    (target: { feedName: string; id: string }) => {
+      markItemsSeen([target]);
+    },
+    [markItemsSeen],
+  );
 
   const handleTocItemClick = React.useCallback((index: number) => {
     setActiveTocIndex(index);
@@ -370,6 +450,12 @@ export const NewsFeedTemplate = ({
     };
   }, [isViewLoading, visibleItems.length]);
 
+  // Changes when other cards render, so the read observer picks them up
+  const renderedCardsKey = isViewLoading
+    ? ""
+    : `${selected ?? ""}|${visibleItems.map((item) => `${item.feedName}/${item.id}`).join(",")}`;
+  useSeenOnView(contentPaneRef, renderedCardsKey, handleItemSeen);
+
   const viewTitle = selected === ALL_FEEDS ? "All feeds" : titleOf(selected);
   const viewDescription =
     selected === ALL_FEEDS ? "" : (selectedFeed?.description ?? "");
@@ -406,21 +492,16 @@ export const NewsFeedTemplate = ({
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--pnf-accent)]">
                 News Feed
               </p>
+              {/* With several feeds the picker shows the title; the heading stays for screen readers */}
               <h2
-                className="font-[var(--pnf-heading-font)] text-2xl font-bold leading-tight text-[var(--color-text-default-on-light)]"
+                className={cn(
+                  "font-[var(--pnf-heading-font)] text-2xl font-bold leading-tight text-[var(--color-text-default-on-light)]",
+                  showAllFeeds && "sr-only",
+                )}
                 data-testid="news-feed-title"
               >
                 {viewTitle}
               </h2>
-              {viewDescription ? (
-                <p className="text-sm leading-7 text-[var(--color-text-low-emphasis)]">
-                  {viewDescription}
-                </p>
-              ) : null}
-            </div>
-
-            {/* One scroll area, so the header and Refresh stay in view on short screens */}
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1">
               {showAllFeeds ? (
                 <NewsFeedSwitch
                   entries={switchEntries}
@@ -428,7 +509,13 @@ export const NewsFeedTemplate = ({
                   onSelect={handleSelect}
                 />
               ) : null}
+            </div>
 
+            {/* One scroll area, so the header and Refresh stay in view on short screens */}
+            <div
+              ref={tocPaneRef}
+              className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1"
+            >
               <NewsFeedTagFilter
                 tags={tagCounts}
                 selectedTags={activeTags}
@@ -459,6 +546,13 @@ export const NewsFeedTemplate = ({
                                 : undefined
                             }
                             selected={activeTocIndex === index}
+                            className={
+                              isItemNew(item)
+                                ? "pnf-toc-new"
+                                : isItemRead(item)
+                                  ? undefined
+                                  : "pnf-toc-unopened"
+                            }
                             onClick={() => {
                               handleTocItemClick(index);
                             }}
@@ -476,16 +570,34 @@ export const NewsFeedTemplate = ({
             </div>
 
             <div className="mt-auto space-y-3 border-t border-[var(--pnf-border)] pt-3">
-              <Button
-                color={ButtonColor.Secondary}
-                size={ButtonSize.XS}
-                fillContainer
-                inProgress={isRefreshing}
-                disabled={isRefreshing || isViewLoading}
-                onClick={() => void handleRefreshClick()}
-              >
-                {selected === ALL_FEEDS ? "Refresh all feeds" : "Refresh feed"}
-              </Button>
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  color={ButtonColor.Secondary}
+                  size={ButtonSize.XS}
+                  fillContainer
+                  inProgress={isRefreshing}
+                  disabled={isRefreshing || isViewLoading}
+                  onClick={() => void handleRefreshClick()}
+                >
+                  {selected === ALL_FEEDS
+                    ? "Refresh all feeds"
+                    : "Refresh feed"}
+                </Button>
+                <Button
+                  color={ButtonColor.Tertiary}
+                  size={ButtonSize.XS}
+                  fillContainer
+                  // In All feeds, wait for every feed: a feed still loading would keep its new items
+                  disabled={
+                    isViewLoading ||
+                    (selected === ALL_FEEDS && feeds.size < summaries.length) ||
+                    viewPendingCount === 0
+                  }
+                  onClick={handleMarkAllRead}
+                >
+                  Mark all as read
+                </Button>
+              </div>
 
               <p className="mt-2 text-xs text-[var(--color-text-low-emphasis)]">
                 Last updated:{" "}
@@ -509,7 +621,20 @@ export const NewsFeedTemplate = ({
             {isViewLoading ? (
               <NewsFeedItemsSkeleton />
             ) : (
-              <div className="h-full space-y-5 overflow-y-auto pr-1 md:pr-2">
+              <div
+                ref={contentPaneRef}
+                className="h-full space-y-5 overflow-y-auto pr-1 md:pr-2"
+              >
+                {/* In the content pane, not the sidebar: descriptions differ in length, and here they scroll
+                    away with the items instead of moving the sidebar on every switch */}
+                {viewDescription ? (
+                  <p
+                    className="text-sm leading-6 text-[var(--color-text-low-emphasis)]"
+                    data-testid="news-feed-description"
+                  >
+                    {viewDescription}
+                  </p>
+                ) : null}
                 {tocGroups.length > 0 ? (
                   tocGroups.map((group) => (
                     <div key={`pane-${group.label}`} className="space-y-3">
@@ -522,6 +647,10 @@ export const NewsFeedTemplate = ({
                           <div
                             key={`${item.feedName}-${item.id}`}
                             data-news-feed-item={index}
+                            data-item-id={item.id}
+                            data-feed-name={item.feedName}
+                            data-new={isItemNew(item)}
+                            data-read={isItemRead(item)}
                             className="pnf-stagger-item scroll-mt-6"
                           >
                             <NewsFeedCard
@@ -531,6 +660,12 @@ export const NewsFeedTemplate = ({
                                   ? titleOf(item.feedName)
                                   : undefined
                               }
+                              filterTags={activeTags}
+                              isNew={isItemNew(item)}
+                              isOpened={isItemOpened(item)}
+                              onCtaOpen={() => {
+                                markItemRead(item);
+                              }}
                             />
                           </div>
                         ))}

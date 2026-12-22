@@ -169,7 +169,7 @@ Feeds differ in volume: a busy feed would bury a quiet one in a merged list. So 
 
 - The sidebar starts with a feed switch: one entry per feed with its `DisplayName` and unread count. Below that are the tag filter and the table of contents for the selected feed.
 - An **All feeds** entry, shown only with two or more feeds, merges them by date and badges each card with its feed. Optional per feed: `MaxItemsInAll` limits how many of a busy feed's items the merged view takes.
-- The page opens on the first feed with unread items, otherwise the first feed in registration order.
+- The page opens on All feeds, or on the feed itself when there is only one (changed 2026-12-21 from "the first feed with unread items").
 - A failing feed shows its warning only in its own view and as a mark on its switch entry. The other feeds are not affected.
 - **Refresh feed** refreshes the selected feed, or every feed in **All feeds**.
 - Feeds load in parallel, each bound by its own timeout.
@@ -235,6 +235,7 @@ Findings from `@kentico/xperience-admin-base` 32.0.0 (`dist/entry.js`): **Sign o
 - Value: `{ lastSeenUtc, readIds[] }`, with `readIds` capped at the newest 500.
 - Another user in the same browser gets a different key. What remains after sign-out is item IDs and a date.
 - UI: a "New" badge on items published after `lastSeenUtc` and not in `readIds`, an unread count per feed in the switch, and **Mark all as read**. An item counts as read when its card has been in view for one second.
+- Changed 2026-12-21 (slice 4): seen and read are separate. Seen = card in view for one second (New badge); read = call to action opened, or seen for items without one. Value `{ lastSeenUtc, seenIds, readIds }` (version 3) with hashed IDs, pruned to the feed's current items; keys of removed feeds are deleted. See `implementation-spec-4.md`.
 
 ## Version targeting
 
@@ -245,3 +246,4 @@ Later: an optional item mapping `.AppliesTo("field")` that reads a version range
 - Slice 1 (branch `feat/feed-hardening`): sanitization, preview settings moved to the sample, last good copy (single feed `default`), tag filter.
 - Slice 2: see `implementation-spec-2.md`. Done: builder API, schema-driven GraphQL source, RSS/Atom source, feed pipeline, DancingGoat feeds. Deviations: settings optional for RSS (with `Url()`) and custom sources; the admin page shows the first feed; test project links the sample schema instead of copying it.
 - Slice 3: see `implementation-spec-3.md`. Done: feed switch, **All feeds** with `MaxItemsInAll`, per-feed load and refresh commands, card images. The switch shows item counts until slice 4 adds unread counts.
+- Slice 4: see `implementation-spec-4.md`. Done: user key (HMAC of the user GUID), seen and read state in local storage, New badge, "Opened" mark, new counts in the dropdown, table of contents marks, Mark all as read, storage limits. Deviations: seen and read split (user request); page opens on All feeds, not the first feed with new items; sample preview feed dates fixed to the start of the day.

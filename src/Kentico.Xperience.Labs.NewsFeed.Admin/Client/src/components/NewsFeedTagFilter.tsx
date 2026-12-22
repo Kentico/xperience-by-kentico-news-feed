@@ -37,7 +37,7 @@ export const NewsFeedTagFilter = ({
         {selectedTags.size > 0 ? (
           <button
             type="button"
-            className="text-xs text-[var(--pnf-accent)] hover:underline"
+            className="cursor-pointer text-xs text-[var(--pnf-accent)] hover:underline"
             onClick={onClear}
           >
             Clear

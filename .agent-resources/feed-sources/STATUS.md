@@ -30,11 +30,19 @@
 ## Done (slice 3)
 
 - Admin page: template properties list the feeds (name, `DisplayName` or name); `LoadFeed({ feedName })` per feed, called in parallel by the client, no notifications; `RefreshFeed({ feedName })` refreshes one feed or all (empty name) with one notification. Unknown feed names return an error notification.
-- Client: feed switch (All feeds + one entry per feed with item count or failure status, alert color on failure), **All feeds** merged by date with a feed badge per card, `MaxItemsInAll` per feed, per-view warning bars, **Refresh all feeds** in All feeds, card images, item IDs as React keys. Sidebar header and Refresh stay fixed; switch, tags, and contents scroll together.
+- Client: feed dropdown (admin `Select`; All feeds + one option per feed with item count or failure status, destructive styling on failure; replaced a first-try list that pushed the items below the fold), **All feeds** merged by date with the feed name beside each card's date (feed name and date left, tags right, one row; up to 3 tags, filter tags first, then a +N tag with the rest in its tooltip), `MaxItemsInAll` per feed, per-view warning bars, **Refresh all feeds** in All feeds, card images, item IDs as React keys. Sidebar header (dropdown) and Refresh stay fixed; tags and contents scroll together. The description sits at the top of the content pane (no sidebar shift on switch); a feed or tag change scrolls both panes to the top.
 - `NewsFeedSettings.MaxItemsInAll` (DancingGoat: 10 for `xbyk-releases`).
 - e2e: switch between feeds and All feeds, refresh all, tag filter (7 pass). README screenshots now come from `npm run screenshots` (`admin-news-feed`, `admin-news-feed-all`); the old hand-made page and headless item images were removed.
 - Usage guide: restored the slice 2 sections (Quick Start, Feeds, Configuration reference), which the slice 2 commit had dropped, and added the display section and `MaxItemsInAll`.
 - Checked in the running admin: all 7 feeds load (RSS live), refresh one and all, `MaxItemsInAll` caps releases at 10, a broken key shows "Showing saved copy" with the warning bar only in that feed's view.
+
+## Done (slice 4)
+
+- Admin page sends `userKey` (HMAC-SHA256 of the user GUID with `CMSHashStringSalt`).
+- Client state per feed and user in local storage (`kentico-labs-news-feed:{feed}:{userKey}`, version 3): `lastSeenUtc`, hashed `seenIds` and `readIds` (500 max each), pruned to the feed's items after a good load; keys of unregistered feeds removed; `storage` events sync tabs. First visit: `FirstVisitNewItemDays` back (setting, default 30, 0 = all new).
+- Seen after 1 s in view (`useSeenOnView`); read when the call to action is opened (or seen, without one). New badge (fades out), "✓ Opened", "N new" in the dropdown, dot and ring in the table of contents, **Mark all as read** (waits for every feed in All feeds).
+- Sample: `PreviewFeedSource` dates from the start of the UTC day.
+- e2e: seen in view, read on call to action, Mark all as read (10 pass, twice).
 
 ## Open checks
 
@@ -43,11 +51,12 @@
 - Keys in `appsettings.json` are preview ("DEVELOPMENT") keys: they return drafts too. Add a published key per channel later.
 - e2e runs fetch the RSS feeds from the internet; the tests do not depend on their content, but an offline CI run shows those feeds as failed.
 - No unit tests for `NewsFeedTemplatePage` (no admin test project); covered by e2e.
-- `OnSigningOut` on the `Xperience.Application` cookie scheme not tried (not needed if unread state is scoped by user key)
+- `OnSigningOut` not needed: state is scoped by user key
+- Not checked: the red (destructive) style of a failed feed in the dropdown; the "Opened" mark and table of contents ring were checked only by e2e attributes and one screenshot
 
 ## Next
 
-- Slice 4: unread state (hashed user key), unread counts in the switch, open on the first feed with unread items
+- Later: published API keys per channel; version targeting (see PLAN.md)
 
 ## Pending decisions
 

@@ -20,7 +20,7 @@ Example uses:
 - News and insights from a digital agency, delivered into their client's Xperience projects.
 - Internal "intranet"-style company updates and news.
 
-The library adds an administration page that shows news feeds. It reads feeds from Xperience headless channels (you map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema), from RSS and Atom feeds, or from your own source. It caches feeds, sanitizes their content, and keeps a copy of each feed on disk to show when the source is down. With several feeds, the page switches between them or shows them all in one list.
+The library adds an administration page that shows news feeds. It reads feeds from Xperience headless channels (you map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema), from RSS and Atom feeds, or from your own source. It caches feeds, sanitizes their content, and keeps a copy of each feed on disk to show when the source is down. With several feeds, the page switches between them or shows them all in one list. It marks new items and remembers, per user and in the browser only, which items each user has seen and opened.
 
 Limitations:
 
@@ -30,9 +30,9 @@ Limitations:
 
 ![News Feed highlighted in the Xperience administration dashboard](./images/administration-dashboard-news-feed-highlight.jpg)
 
-![News Feed page with the feed switch](./images/screenshots/admin-news-feed.png)
+![News Feed page with the feed dropdown open, showing new item counts](./images/screenshots/admin-news-feed.png)
 
-![All feeds view, with each card labelled by its feed](./images/screenshots/admin-news-feed-all.png)
+![All feeds view, with New badges and each card labelled by its feed](./images/screenshots/admin-news-feed-all.png)
 
 ## Requirements
 

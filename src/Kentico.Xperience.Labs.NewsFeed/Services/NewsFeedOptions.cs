@@ -16,6 +16,13 @@ public sealed class NewsFeedOptions
     /// <c>App_Data/NewsFeed/{feed}/feed.json</c> and shown when a later fetch fails.
     /// </summary>
     public bool LastGoodCopyEnabled { get; set; } = true;
+
+    /// <summary>
+    /// On a user's first visit to a feed (no state in their browser), items published in this many past days
+    /// show as new; older items count as seen and read. <c>0</c> shows every item as new.
+    /// </summary>
+    [Range(0, 3650)]
+    public int FirstVisitNewItemDays { get; set; } = 30;
 }
 
 /// <summary>

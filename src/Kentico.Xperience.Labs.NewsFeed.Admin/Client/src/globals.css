@@ -91,10 +91,6 @@
 }
 
 @layer components {
-  .pnf-switch-error .MenuItem-secondaryLabel {
-    color: var(--color-text-alert);
-  }
-
   .pnf-card-image {
     display: block;
     width: 100%;
@@ -103,5 +99,57 @@
     border-radius: var(--radius-m);
     object-fit: cover;
     background: var(--pnf-surface-subtle);
+  }
+
+  /* Unread badge. Stays in the DOM when read and collapses, so the date slides back in place. */
+  .pnf-new-badge {
+    display: inline-block;
+    max-width: 4rem;
+    margin-right: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    overflow: hidden;
+    vertical-align: baseline;
+    border-radius: 999px;
+    background: var(--pnf-accent-strong);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    transition:
+      opacity 400ms ease,
+      max-width 300ms ease 400ms,
+      margin 300ms ease 400ms,
+      padding 300ms ease 400ms;
+  }
+
+  .pnf-new-badge[data-seen] {
+    max-width: 0;
+    margin-right: 0;
+    padding-inline: 0;
+    opacity: 0;
+  }
+
+  /* Table of contents: a dot before new entries, a ring before seen entries not opened yet */
+  .pnf-toc-new .MenuItem-primaryLabel::before,
+  .pnf-toc-unopened .MenuItem-primaryLabel::before {
+    content: "";
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    border-radius: 999px;
+    border: 1.5px solid var(--pnf-accent-strong);
+  }
+
+  .pnf-toc-new .MenuItem-primaryLabel::before {
+    background: var(--pnf-accent-strong);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pnf-new-badge {
+      transition: none;
+    }
   }
 }

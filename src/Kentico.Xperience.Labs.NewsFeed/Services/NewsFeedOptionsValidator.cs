@@ -18,6 +18,13 @@ internal sealed class NewsFeedOptionsValidator(NewsFeedRegistrations registratio
             failures.Add("No news feeds are registered. Add them with AddNewsFeed(configuration, feeds => feeds.AddGraphQL(…)).");
         }
 
+        // Root settings (Feeds is checked per feed below)
+        var rootResults = new List<ValidationResult>();
+        if (!Validator.TryValidateObject(options, new ValidationContext(options), rootResults, validateAllProperties: true))
+        {
+            failures.AddRange(rootResults.Select(result => $"{NewsFeedOptions.SectionName}: {result.ErrorMessage}"));
+        }
+
         foreach (string configured in options.Feeds.Keys.Where(key => !registered.Contains(key)))
         {
             failures.Add($"{Prefix}:{configured} has no registered feed. Registered feeds: {string.Join(", ", registered)}.");

@@ -5,11 +5,14 @@ import { capture } from "../shared/screenshot";
 // README screenshots of this repository's administration UI, starting signed in. The headless feeds show
 // items only when the KenticoLabsNewsFeed:Feeds keys are valid; admin-setup makes them so
 // (docs/Contributing-Setup.md). The RSS feeds come from the internet.
-test("news feed page", async ({ page }) => {
+test("news feed page with the feed picker open", async ({ page }) => {
   const newsFeed = new NewsFeedPage(page);
 
   await newsFeed.goto();
+  await newsFeed.expectAllFeedsLoaded();
+  await newsFeed.selectFeed("Product news");
   await expect(newsFeed.cards.first()).toBeVisible();
+  await newsFeed.openFeedPicker();
 
   await capture(page, "admin-news-feed");
 });
@@ -17,12 +20,11 @@ test("news feed page", async ({ page }) => {
 test("all feeds view", async ({ page }) => {
   const newsFeed = new NewsFeedPage(page);
 
+  // The page opens on All feeds; wait for every feed, then close the picker
   await newsFeed.goto();
+  await newsFeed.expectAllFeedsLoaded();
   await newsFeed.selectFeed("All feeds");
-  // Every switch entry has finished loading
-  await expect(newsFeed.feedSwitch.getByText("Loading…")).toHaveCount(0, {
-    timeout: 60_000,
-  });
+  await expect(newsFeed.cards.first()).toBeVisible();
 
   await capture(page, "admin-news-feed-all");
 });

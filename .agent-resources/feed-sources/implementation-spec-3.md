@@ -1,6 +1,6 @@
 # Slice 3: multi-feed UI
 
-Scope: decision 5 and "Multiple feeds" in `PLAN.md`. Unread counts and opening on the first feed with unread items are slice 4.
+Scope: decision 5 and "Multiple feeds" in `PLAN.md`. Unread counts are slice 4.
 
 ## Core package
 
@@ -17,9 +17,9 @@ Scope: decision 5 and "Multiple feeds" in `PLAN.md`. Unread counts and opening o
 
 ## Client
 
-- Sidebar starts with the feed switch when there are two or more feeds: an **All feeds** entry, then one entry per feed with its title and item count. A loading feed shows "Loading…"; a failed feed shows "Could not load" or "Showing saved copy".
-- The page opens on the first feed.
-- **All feeds**: items of every loaded feed merged by date, each feed limited to `maxItemsInAll`. Each card shows its feed's title as a badge. The header shows "All feeds"; warnings list each failing feed.
+- With two or more feeds, a feed dropdown (admin `Select`) replaces the title: an **All feeds** option, then one option per feed with its title and item count. A loading feed shows "Loading…"; a failed feed shows "Could not load" or "Showing saved copy".
+- The page opens on All feeds (on the feed itself when there is only one).
+- **All feeds**: items of every loaded feed merged by date, each feed limited to `maxItemsInAll`. Each card shows its feed's title before its date, in the row with its tags. The header shows "All feeds"; warnings list each failing feed.
 - The tag filter and table of contents work on the selected view. Switching views resets the table of contents selection; tag selections that the new view lacks stop filtering (as after a refresh).
 - **Refresh feed** refreshes the selected feed, or every feed in **All feeds**.
 - Cards show the item image (`imageUrl`) when present.

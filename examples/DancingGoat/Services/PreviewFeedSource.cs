@@ -20,7 +20,8 @@ public sealed class PreviewFeedSource(IOptions<NewsFeedPreviewOptions> options, 
     public Task<NewsFeedData> FetchAsync(NewsFeedSourceContext context, CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var now = timeProvider.GetUtcNow();
+        // Start of the day, not now: dates that move on every refresh would make read items new again
+        var now = new DateTimeOffset(timeProvider.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
 
         var items = Enumerable.Range(1, settings.ItemCount)
             .Select(index =>
