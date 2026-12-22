@@ -73,12 +73,11 @@ const ALL_FEEDS = null;
 const NEW_ITEM_TOOLTIP = "New: not seen yet";
 const UNOPENED_ITEM_TOOLTIP = "Not opened yet";
 
-/** Dot (new) or ring (not opened) before a table of contents entry; the title explains it on hover. */
+/** Dot (new) or ring (not opened) before a table of contents entry; the entry's title explains it on hover. */
 const TocMarker = ({ label, filled }: { label: string; filled?: boolean }) => (
   <span
     className="pnf-toc-marker"
     data-filled={filled ? "true" : undefined}
-    title={label}
     data-testid="news-feed-toc-marker"
   >
     <span className="sr-only">{label}</span>
@@ -568,6 +567,13 @@ export const NewsFeedTemplate = ({
                                 : undefined
                             }
                             selected={activeTocIndex === index}
+                            title={
+                              isItemNew(item)
+                                ? NEW_ITEM_TOOLTIP
+                                : isItemRead(item)
+                                  ? undefined
+                                  : UNOPENED_ITEM_TOOLTIP
+                            }
                             leading={
                               isItemNew(item) ? (
                                 <TocMarker label={NEW_ITEM_TOOLTIP} filled />

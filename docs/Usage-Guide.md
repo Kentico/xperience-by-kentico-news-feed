@@ -248,7 +248,7 @@ The sidebar has:
 
 - the feed title, or with two or more feeds a **Feed** dropdown: **All feeds**, then each feed with its item count and how many items are new ("3 new · 12 items"). A feed that failed shows "Could not load" in red, or "Showing saved copy" when it shows its [last good copy](#last-good-copy).
 - a tag filter: an item shows when it has any selected tag
-- a table of contents that groups items by month, with a dot before new items and a ring before items whose call to action has not been opened (hovering either one explains it)
+- a table of contents that groups items by month, with a dot before new items and a ring before items whose call to action has not been opened (hovering the entry explains it)
 - **Refresh feed**, which fetches the selected feed again and skips the cache, and when it was last fetched
 - **Mark all as read** (see [New and read items](#new-and-read-items))
 
