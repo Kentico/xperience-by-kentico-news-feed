@@ -63,6 +63,28 @@ public class NewsFeedServiceTests
     }
 
     [Test]
+    public async Task Caches_When_Host_Cache_Has_Size_Limit()
+    {
+        FakeSource.Next = () => new NewsFeedData("T", "", [Item("a", 1)]);
+        using var provider = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton<IHostEnvironment>(new HostingEnvironment { ContentRootPath = contentRoot })
+            .AddMemoryCache(cache => cache.SizeLimit = 10)
+            .AddNewsFeed(new ConfigurationBuilder().Build(), feeds => feeds.AddSource<FakeSource>("news"))
+            .BuildServiceProvider();
+        var service = provider.GetRequiredService<INewsFeedService>();
+
+        var first = await service.GetFeedAsync("news", forceRefresh: false, CancellationToken.None);
+        var second = await service.GetFeedAsync("news", forceRefresh: false, CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(first.IsSuccess, Is.True);
+            Assert.That(second.IsFromCache, Is.True);
+        });
+    }
+
+    [Test]
     public async Task Forced_Refresh_Fetches_Again()
     {
         FakeSource.Next = () => new NewsFeedData("T", "", [Item("a", 1)]);

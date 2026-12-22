@@ -163,9 +163,11 @@ export const serializeReadState = (state: FeedReadState): string =>
     readIds: state.readIds,
   } satisfies StoredReadState);
 
+// A future date (scheduled post, event date, wrong pubDate) counts as no date: it must not move the cutoff
+// past items that arrive later, so the item is tracked by its ID like an undated one
 const getTimestamp = (item: ReadableItem): number | null => {
   const timestamp = Date.parse(item.publishedAtUtc ?? "");
-  return Number.isNaN(timestamp) ? null : timestamp;
+  return Number.isNaN(timestamp) || timestamp > Date.now() ? null : timestamp;
 };
 
 // Published after lastSeenUtc, or without a date

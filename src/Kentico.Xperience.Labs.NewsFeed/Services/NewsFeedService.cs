@@ -72,7 +72,12 @@ internal sealed class NewsFeedService : INewsFeedService
             var context = new NewsFeedSourceContext(feedName, settings, httpClientFactory.CreateClient(HttpClientName(feedName)));
             var data = Prepare(feedName, settings, await source.FetchAsync(context, cancellationToken));
 
-            cache.Set(cacheKey, data, TimeSpan.FromMinutes(settings.CacheDurationMinutes));
+            // Size 1: a host cache with a SizeLimit rejects entries without a size
+            cache.Set(cacheKey, data, new MemoryCacheEntryOptions
+            {
+                AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(settings.CacheDurationMinutes),
+                Size = 1,
+            });
             if (currentOptions.LastGoodCopyEnabled)
             {
                 await lastGoodCopy.SaveAsync(feedName, data, cancellationToken);

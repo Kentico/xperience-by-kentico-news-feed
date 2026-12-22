@@ -265,7 +265,7 @@ Each card shows the item's heading, date, image, tags, description, and call to 
 The page keeps track, for each user, of the items they have seen and read:
 
 - **New**: the item has not been seen. The card shows a **New** badge, which fades out once the card has been in view for one second (at least half of the card, or half of the pane for a tall card, while the browser tab is visible).
-- **Read**: the item's call to action was opened (click or middle click); the card then shows "✓ Opened". Only a click shows it: items counted as read because they are old or because of **Mark all as read** do not. An item without a call to action or without a date is read once it has been seen.
+- **Read**: the item's call to action was opened (click or middle click); the card then shows "✓ Opened". Only a click shows it: items counted as read because they are old or because of **Mark all as read** do not. An item without a call to action or without a date is read once it has been seen. A date in the future counts as no date until it passes, so a scheduled item cannot hide items that arrive before it.
 - On a user's first visit to a feed, items older than `FirstVisitNewItemDays` (default 30) count as seen and read, so a feed's whole history does not show as new. Set it to `0` to show every item as new. It applies only to users with no state yet for that feed.
 - **Mark all as read** marks every item of the feeds in view seen and read, and keeps the "Opened" marks. Items that arrive later with a newer date are new again. In **All feeds** it waits until every feed has loaded.
 
