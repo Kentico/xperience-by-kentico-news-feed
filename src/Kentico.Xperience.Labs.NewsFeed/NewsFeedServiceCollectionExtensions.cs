@@ -10,6 +10,11 @@ namespace Kentico.Xperience.Labs.NewsFeed;
 public static class NewsFeedServiceCollectionExtensions
 {
     /// <summary>
+    /// Largest feed response read, in bytes (10 MB). A larger response fails the fetch.
+    /// </summary>
+    public const long MaxResponseBytes = 10 * 1024 * 1024;
+
+    /// <summary>
     /// Registers the News Feed services and the feeds <paramref name="configure"/> adds. Settings come from the
     /// <see cref="NewsFeedOptions.SectionName"/> configuration section and are validated on start.
     /// </summary>
@@ -23,11 +28,6 @@ public static class NewsFeedServiceCollectionExtensions
     ///     .AddRss("security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml")));
     /// </code>
     /// </example>
-    /// <summary>
-    /// Largest feed response read, in bytes (10 MB). A larger response fails the fetch.
-    /// </summary>
-    public const long MaxResponseBytes = 10 * 1024 * 1024;
-
     public static IServiceCollection AddNewsFeed(
         this IServiceCollection services,
         IConfiguration configuration,
