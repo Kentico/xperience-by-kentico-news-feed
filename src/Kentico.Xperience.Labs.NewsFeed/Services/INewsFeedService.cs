@@ -7,7 +7,7 @@ namespace Kentico.Xperience.Labs.NewsFeed.Services;
 public interface INewsFeedService
 {
     /// <summary>
-    /// Names of the registered feeds, in registration order.
+    /// Names of the enabled feeds, in registration order.
     /// </summary>
     public IReadOnlyList<string> FeedNames { get; }
 

@@ -15,6 +15,7 @@ internal sealed class NewsFeedService : INewsFeedService, IDisposable
 {
     private const string GenericError = "The feed could not be loaded.";
 
+    private readonly IReadOnlyList<string> registeredNames;
     private readonly Dictionary<string, INewsFeedSource> sources;
     private readonly IOptionsMonitor<NewsFeedOptions> options;
     // Private, not the host's IMemoryCache: a few feeds of up to 10 MB each must not count against (or be
@@ -34,7 +35,7 @@ internal sealed class NewsFeedService : INewsFeedService, IDisposable
         TimeProvider timeProvider,
         ILogger<NewsFeedService> logger)
     {
-        FeedNames = [.. registrations.All.Select(registration => registration.Name)];
+        registeredNames = [.. registrations.All.Select(registration => registration.Name)];
         sources = registrations.All.ToDictionary(registration => registration.Name, registration => registration.CreateSource(serviceProvider), StringComparer.Ordinal);
         this.options = options;
         this.httpClientFactory = httpClientFactory;
@@ -43,7 +44,7 @@ internal sealed class NewsFeedService : INewsFeedService, IDisposable
         this.logger = logger;
     }
 
-    public IReadOnlyList<string> FeedNames { get; }
+    public IReadOnlyList<string> FeedNames => GetEnabledNames();
 
     internal static string HttpClientName(string feedName) => $"Kentico.Xperience.Labs.NewsFeed:{feedName}";
 
@@ -59,6 +60,11 @@ internal sealed class NewsFeedService : INewsFeedService, IDisposable
 
         var currentOptions = options.CurrentValue;
         var settings = currentOptions.Feeds.GetValueOrDefault(feedName) ?? new NewsFeedSettings();
+        if (!settings.Enabled)
+        {
+            throw new ArgumentException($"The news feed '{feedName}' is disabled.", nameof(feedName));
+        }
+
         string cacheKey = $"Kentico.Xperience.Labs.NewsFeed:{feedName}";
 
         // A forced refresh skips the cached copy but keeps it until the new fetch succeeds
@@ -97,6 +103,14 @@ internal sealed class NewsFeedService : INewsFeedService, IDisposable
                 ? new NewsFeedFetchResult(feedName, NewsFeedData.Empty(Title(feedName, settings, null)), IsSuccess: false, IsFromCache: false, message)
                 : new NewsFeedFetchResult(feedName, saved, IsSuccess: false, IsFromCache: true, message, IsStale: true);
         }
+    }
+
+    // Read on each call: Enabled can change while the application runs
+    private List<string> GetEnabledNames()
+    {
+        var feeds = options.CurrentValue.Feeds;
+
+        return [.. registeredNames.Where(name => feeds.GetValueOrDefault(name)?.Enabled ?? true)];
     }
 
     private NewsFeedData Prepare(string feedName, NewsFeedSettings settings, NewsFeedData data)

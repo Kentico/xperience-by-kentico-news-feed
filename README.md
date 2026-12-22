@@ -10,29 +10,42 @@
 
 ## Description
 
-An experimental integration to deliver news directly into the Xperience administration.
-
-This project is an example of using [headless channels and content in Xperience by Kentico](https://docs.kentico.com/x/xIWOD) to drive experiences and messaging into channels that were traditionally difficult to reach, while keeping the marketer in control of what's delivered. Contrast this with technologies like RSS feeds or developer-designed HTTP APIs - both of which are often data dumps or based on business rules that aren't very flexible.
+An administration page for Xperience by Kentico that shows news from one or more feeds, so users see it where they work.
 
 Example uses:
 
-- An always up to date list of news about Xperience by Kentico for customers and partners.
-- News and insights from a digital agency, delivered into their client's Xperience projects.
-- Internal "intranet"-style company updates and news.
+- Kentico security advisories, Xperience releases, and community blog posts, for customers and partners. These feeds are included.
+- News and insights from a digital agency, delivered into its clients' Xperience projects.
+- Internal company news and updates.
 
-The library adds an administration page that shows news feeds. It reads feeds from Xperience headless channels (you map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema), from RSS and Atom feeds, or from your own source. It caches feeds, sanitizes their content, and keeps a copy of each feed on disk to show when the source is down. With several feeds, the page switches between them or shows them all in one list. It marks new items and remembers, per user and in the browser only, which items each user has seen and opened.
+Feeds:
+
+- **Kentico feeds**: on by default, and you can turn each one off in settings.
+- **[Headless channels](https://docs.kentico.com/x/xIWOD)**: marketers manage the news as content in Xperience. You map your content type's fields; the library builds the GraphQL query and checks the mapping against the channel's exported schema.
+- **RSS and Atom feeds**: any public feed URL.
+- **Custom sources**: implement `INewsFeedSource` to read from anything else.
+
+On the page, users can:
+
+- show one feed, or all feeds in one list by date
+- filter items by tag, and jump to an item from a list grouped by month
+- see which items are new and which they have opened, and mark all as read (kept per user, in the browser only)
+- refresh the feeds, if their role has the `Update` permission
+
+The library also caches feeds, sanitizes their HTML and links, and keeps a copy of each feed on disk to show when a source is down.
 
 Limitations:
 
 - Each site registers the page once, with its own name, category, and icon.
+- New and opened marks do not follow a user to another browser.
 
 ## Screenshots
 
-![News Feed highlighted in the Xperience administration dashboard](./images/administration-dashboard-news-feed-highlight.jpg)
+![News Feed highlighted in the Xperience administration dashboard](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-news-feed/main/images/administration-dashboard-news-feed-highlight.jpg)
 
-![News Feed page with the feed dropdown open, showing new item counts](./images/screenshots/admin-news-feed.png)
+![News Feed page with the feed dropdown open, showing new item counts](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-news-feed/main/images/screenshots/admin-news-feed.png)
 
-![All feeds view, with New badges and each card labelled by its feed](./images/screenshots/admin-news-feed-all.png)
+![All feeds view, with New badges and each card labelled by its feed](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-news-feed/main/images/screenshots/admin-news-feed-all.png)
 
 ## Requirements
 
@@ -50,7 +63,7 @@ Limitations:
 
 ### Other requirements
 
-This integration can serve news content from any source, but it is designed to work with [Xperience by Kentico headless channels](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository reads three headless channels, three RSS feeds, and a custom source.
+The server needs outbound internet access to load Kentico's feeds and other external feeds. To publish your own news from Xperience, you need a [headless channel](https://docs.kentico.com/x/nYWOD). The DancingGoat example in this repository reads three headless channels, Kentico's three RSS feeds, and a custom source.
 
 ## Package Installation
 
@@ -64,7 +77,9 @@ The `.Admin` package depends on the core package, `Kentico.Xperience.Labs.NewsFe
 
 ## Quick Start
 
-1. Export your headless channel's GraphQL schema and embed it in your project ([Export the schema](./docs/Usage-Guide.md#export-the-schema)).
+To show only Kentico's feeds, call `builder.Services.AddNewsFeed(builder.Configuration);` in `Program.cs` and register the admin application (step 4). To add your own feed from a headless channel, follow all the steps.
+
+1. Export your headless channel's GraphQL schema and embed it in your project ([Export the schema](https://github.com/Kentico/xperience-by-kentico-news-feed/blob/main/docs/Usage-Guide.md#export-the-schema)).
 
 1. Register your feeds in `Program.cs`:
 
@@ -80,7 +95,7 @@ The `.Admin` package depends on the core package, `Kentico.Xperience.Labs.NewsFe
                .DescriptionHtml("newsItemSummary")
                .PublishedAt("newsItemPublishedDate")
                .Tags("newsItemTags")))
-       .AddRss("security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml")));
+       .AddRss("blog", rss => rss.Url("https://www.example.com/blog/rss")));
    ```
 
 1. Add the settings of each headless channel feed to `appsettings.json`:
@@ -96,6 +111,8 @@ The `.Admin` package depends on the core package, `Kentico.Xperience.Labs.NewsFe
      }
    }
    ```
+
+   Kentico's feeds need no settings. To turn one off, add it to `Feeds` with `"Enabled": false` ([Kentico feeds](https://github.com/Kentico/xperience-by-kentico-news-feed/blob/main/docs/Usage-Guide.md#kentico-feeds)).
 
 1. Register the admin application (for example in `Program.cs`):
 
@@ -129,21 +146,21 @@ Version 3.0.0 moves the library to Kentico Labs names. It is a breaking change:
 | Admin client template path  | `@kentico/xperience-integrations-news-feed-web-admin/NewsFeed` | `@kentico/xperience-labs-news-feed-admin/NewsFeed`  |
 | Minimum Xperience version   | 31.2.1                                                         | 32.0.0                                              |
 
-See [Upgrading from Kentico.Xperience.NewsFeed](./docs/Usage-Guide.md#upgrading-from-kenticoxperiencenewsfeed) for the steps.
+See [Upgrading from Kentico.Xperience.NewsFeed](https://github.com/Kentico/xperience-by-kentico-news-feed/blob/main/docs/Usage-Guide.md#upgrading-from-kenticoxperiencenewsfeed) for the steps.
 
 ## Full Instructions
 
-View the [Usage Guide](./docs/Usage-Guide.md) for more detailed instructions.
+View the [Usage Guide](https://github.com/Kentico/xperience-by-kentico-news-feed/blob/main/docs/Usage-Guide.md) for more detailed instructions.
 
 ## Contributing
 
 To see the guidelines for Contributing to Kentico open source software, please see [Kentico's `CONTRIBUTING.md`](https://github.com/Kentico/.github/blob/main/CONTRIBUTING.md) for more information and follow the [Kentico's `CODE_OF_CONDUCT`](https://github.com/Kentico/.github/blob/main/CODE_OF_CONDUCT.md).
 
-Instructions and technical details for contributing to **this** project can be found in [Contributing Setup](./docs/Contributing-Setup.md).
+Instructions and technical details for contributing to **this** project can be found in [Contributing Setup](https://github.com/Kentico/xperience-by-kentico-news-feed/blob/main/docs/Contributing-Setup.md).
 
 ## License
 
-Distributed under the MIT License. See [`LICENSE.md`](./LICENSE.md) for more information.
+Distributed under the MIT License. See [`LICENSE.md`](https://github.com/Kentico/xperience-by-kentico-news-feed/blob/main/LICENSE.md) for more information.
 
 ## Support
 

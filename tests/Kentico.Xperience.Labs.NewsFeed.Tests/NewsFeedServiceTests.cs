@@ -23,7 +23,19 @@ public class NewsFeedServiceTests
     [TearDown]
     public void TearDown() => Directory.Delete(contentRoot, recursive: true);
 
-    private ServiceProvider BuildProvider(Action<NewsFeedBuilder> configure, Dictionary<string, string?>? settings = null) =>
+    // Without Kentico's default feeds, which would be fetched from the internet
+    private ServiceProvider BuildProvider(Action<NewsFeedBuilder> configure, Dictionary<string, string?>? settings = null)
+    {
+        var all = KenticoFeeds.All.ToDictionary(feed => $"KenticoLabsNewsFeed:Feeds:{feed.Name}:Enabled", _ => (string?)"false");
+        foreach (var (key, value) in settings ?? [])
+        {
+            all[key] = value;
+        }
+
+        return BuildDefaultProvider(configure, all);
+    }
+
+    private ServiceProvider BuildDefaultProvider(Action<NewsFeedBuilder>? configure = null, Dictionary<string, string?>? settings = null) =>
         new ServiceCollection()
             .AddLogging()
             .AddSingleton<IHostEnvironment>(new HostingEnvironment { ContentRootPath = contentRoot })
@@ -207,7 +219,7 @@ public class NewsFeedServiceTests
 
         Assert.That(ex!.Failures, Is.EquivalentTo(new[]
         {
-            "KenticoLabsNewsFeed:Feeds:unknown has no registered feed. Registered feeds: headless, rss-from-config, rss-with-url.",
+            "KenticoLabsNewsFeed:Feeds:unknown has no registered feed. Registered feeds: headless, rss-from-config, rss-with-url, xbyk-security, xbyk-releases, community-blog.",
             "KenticoLabsNewsFeed:Feeds:headless:EndpointUrl must be an absolute http or https URL.",
             "KenticoLabsNewsFeed:Feeds:headless:BearerToken is required: the headless channel's API key.",
             "KenticoLabsNewsFeed:Feeds:rss-from-config:EndpointUrl must be an absolute http or https URL.",
@@ -236,6 +248,77 @@ public class NewsFeedServiceTests
             var ex = Assert.Throws<OptionsValidationException>(Read);
             Assert.That(ex.Failures, Is.EqualTo(new[] { "KenticoLabsNewsFeed: The field FirstVisitNewItemDays must be between 0 and 3650." }));
         }
+    }
+
+    [Test]
+    public void Kentico_Feeds_Are_Added_By_Default()
+    {
+        using var provider = BuildDefaultProvider();
+        var options = provider.GetRequiredService<IOptions<NewsFeedOptions>>().Value;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(provider.GetRequiredService<INewsFeedService>().FeedNames, Is.EqualTo(new[] { "xbyk-security", "xbyk-releases", "community-blog" }));
+            Assert.That(options.Feeds["xbyk-security"].DisplayName, Is.EqualTo("Security advisories"));
+            Assert.That(options.Feeds["xbyk-releases"].MaxItemsInAll, Is.EqualTo(10));
+            Assert.That(options.Feeds["community-blog"].CacheDurationMinutes, Is.EqualTo(60));
+        });
+    }
+
+    [Test]
+    public void Kentico_Feeds_Come_After_Site_Feeds_And_Settings_Override_Single_Values()
+    {
+        using var provider = BuildDefaultProvider(feeds => feeds.AddSource<FakeSource>("news"), new()
+        {
+            ["KenticoLabsNewsFeed:Feeds:xbyk-releases:Enabled"] = "false",
+            ["KenticoLabsNewsFeed:Feeds:community-blog:DisplayName"] = "Blog",
+        });
+        var blog = provider.GetRequiredService<IOptions<NewsFeedOptions>>().Value.Feeds["community-blog"];
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(provider.GetRequiredService<INewsFeedService>().FeedNames, Is.EqualTo(new[] { "news", "xbyk-security", "community-blog" }));
+            Assert.That(blog.DisplayName, Is.EqualTo("Blog"));
+            Assert.That(blog.CacheDurationMinutes, Is.EqualTo(60), "keeps the other defaults");
+        });
+    }
+
+    [Test]
+    public async Task Site_Feed_Replaces_Kentico_Feed_With_The_Same_Name()
+    {
+        FakeSource.Next = () => new NewsFeedData("Own blog", "", [Item("a", 1)]);
+        using var provider = BuildDefaultProvider(feeds => feeds.AddSource<FakeSource>("community-blog"));
+        var service = provider.GetRequiredService<INewsFeedService>();
+
+        var result = await service.GetFeedAsync("community-blog", forceRefresh: false, CancellationToken.None);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(service.FeedNames, Is.EqualTo(new[] { "community-blog", "xbyk-security", "xbyk-releases" }));
+            Assert.That(result.Data.Title, Is.EqualTo("Own blog"), "does not take the Kentico feed's settings");
+        });
+    }
+
+    [Test]
+    public async Task Disabled_Feed_Is_Not_Fetched_And_Needs_No_Settings()
+    {
+        using var provider = BuildProvider(
+            feeds => feeds.AddGraphQL("headless", source => Fixtures.FeedItemMapping(source)).AddSource<FakeSource>("news"),
+            new() { ["KenticoLabsNewsFeed:Feeds:headless:Enabled"] = "false" });
+        var service = provider.GetRequiredService<INewsFeedService>();
+
+        Assert.That(service.FeedNames, Is.EqualTo(new[] { "news" }));
+        await Assert.ThrowsAsync<ArgumentException>(() => service.GetFeedAsync("headless", false, CancellationToken.None));
+    }
+
+    [Test]
+    public void Validation_Fails_When_Every_Feed_Is_Disabled()
+    {
+        using var provider = BuildProvider(_ => { });
+
+        var ex = Assert.Throws<OptionsValidationException>(() => _ = provider.GetRequiredService<IOptions<NewsFeedOptions>>().Value);
+
+        Assert.That(ex!.Failures.Single(), Does.StartWith("Every news feed is disabled."));
     }
 
     [Test]

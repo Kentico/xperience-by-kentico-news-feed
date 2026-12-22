@@ -62,6 +62,20 @@ public sealed partial class NewsFeedBuilder
         return Add(new NewsFeedRegistration(name, NewsFeedSourceKind.Custom, HasOwnUrl: false, ActivatorUtilities.GetServiceOrCreateInstance<TSource>));
     }
 
+    /// <summary>
+    /// Adds Kentico's feeds after the site's own, except names the site already uses. Returns the feeds added.
+    /// </summary>
+    internal IReadOnlyList<KenticoFeed> AddKenticoFeeds()
+    {
+        var added = KenticoFeeds.All.Where(feed => !registrations.Exists(existing => existing.Name == feed.Name)).ToList();
+        foreach (var feed in added)
+        {
+            AddRss(feed.Name, rss => rss.Url(feed.Url));
+        }
+
+        return added;
+    }
+
     private NewsFeedBuilder Add(NewsFeedRegistration registration)
     {
         if (registrations.Exists(existing => existing.Name == registration.Name))

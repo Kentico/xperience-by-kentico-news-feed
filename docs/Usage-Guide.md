@@ -16,6 +16,8 @@ dotnet add package Kentico.Xperience.Labs.NewsFeed
 
 ## Quick Start
 
+[Kentico's own feeds](#kentico-feeds) are on by default, so `builder.Services.AddNewsFeed(builder.Configuration);` and the [admin page registration](#admin-page-registration) are enough to see news. To add your own feed from a headless channel:
+
 1. Export the headless channel's GraphQL schema, and embed it in your project (see [Export the schema](#export-the-schema)).
 1. Register your feeds in `Program.cs`:
 
@@ -35,7 +37,7 @@ dotnet add package Kentico.Xperience.Labs.NewsFeed
                .CtaUrl("newsItemUrl", "newsItemPage._system.url")
                .Tags("newsItemTags")
                .Image("newsItemImage.imageFile")))
-       .AddRss("security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml")));
+       .AddRss("blog", rss => rss.Url("https://www.example.com/blog/rss")));
    ```
 
 1. Add each feed's settings to `appsettings.json`:
@@ -64,6 +66,30 @@ Every feed goes through the same steps, whatever its source:
 1. The source fetches the feed. HTTP requests use a named client per feed with the standard resilience handler (retries, timeouts, circuit breaker).
 1. The library [sanitizes](#content-safety) items, gives items without an ID one derived from the heading and date, sorts them newest first, keeps the first `MaxItems`, and applies `DisplayName` and `Description`.
 1. On failure, the page shows the last good copy with a warning, or an empty feed with the error.
+
+### Kentico feeds
+
+`AddNewsFeed()` adds Kentico's public RSS feeds after your own:
+
+| Feed name        | Title               | Content                                                                                        |
+| ---------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| `xbyk-security`  | Security advisories | [Xperience by Kentico security advisories](https://docs.kentico.com/feeds/xbyk-security.xml)   |
+| `xbyk-releases`  | Xperience releases  | [Xperience by Kentico releases](https://docs.kentico.com/feeds/xbyk-releases.xml), at most 10 in **All feeds** |
+| `community-blog` | Community blog      | [Kentico Community Portal blog](https://community.kentico.com/blog/rss)                        |
+
+The server fetches them when a user opens the page, and caches them for 60 minutes. To turn one off, set `Enabled` to `false`:
+
+```json
+"KenticoLabsNewsFeed": {
+  "Feeds": {
+    "xbyk-security": { "Enabled": false },
+    "xbyk-releases": { "Enabled": false },
+    "community-blog": { "Enabled": false }
+  }
+}
+```
+
+Any other [feed setting](#configuration-reference) you add, for example `DisplayName`, overrides only that default. To replace a feed, register your own feed with the same name.
 
 ### Headless channel feeds (GraphQL)
 
@@ -173,7 +199,7 @@ If the file system is read-only, saving logs a warning and the feed keeps workin
 
 ## Configuration reference
 
-Settings live under the `KenticoLabsNewsFeed` section in `appsettings.json`. `AddNewsFeed()` validates them on startup: every feed in `Feeds` must be registered in code, and every registered feed must have the settings its source needs.
+Settings live under the `KenticoLabsNewsFeed` section in `appsettings.json`. `AddNewsFeed()` validates them on startup: every feed in `Feeds` must be registered in code, every enabled feed must have the settings its source needs, and at least one feed must be enabled.
 
 | Property                | Type   | Default | Description                                                                                                                                                            |
 | ----------------------- | ------ | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -185,6 +211,7 @@ Feed settings:
 
 | Property               | Type     | Default | Description                                                                                     |
 | ---------------------- | -------- | ------- | ----------------------------------------------------------------------------------------------- |
+| `Enabled`              | `bool`   | `true`  | `false`: the feed is not fetched or shown, and its other settings are not checked.              |
 | `DisplayName`          | `string` | —       | Feed title. Overrides the title from the source.                                                |
 | `Description`          | `string` | —       | Feed description. Overrides the description from the source.                                    |
 | `EndpointUrl`          | `string` | —       | GraphQL: the headless channel's endpoint (required). RSS: the feed URL, when `Url()` is not set. |
@@ -195,7 +222,7 @@ Feed settings:
 | `MaxItems`             | `int`    | `50`    | Most items shown. Range: 1–1000.                                                                |
 | `MaxItemsInAll`        | `int`    | —       | Most of this feed's items in **All feeds**, so a busy feed does not bury the others. Range: 1–1000. |
 
-The [DancingGoat example](../examples/DancingGoat/NewsFeedServiceCollectionExtensions.cs) registers three headless channel feeds that share one mapping, three RSS feeds, and a custom source.
+The [DancingGoat example](../examples/DancingGoat/NewsFeedServiceCollectionExtensions.cs) registers three headless channel feeds that share one mapping, and a custom source. The defaults in the table do not apply to [Kentico's feeds](#kentico-feeds), which have their own title and cache duration.
 
 ## Admin page registration
 
@@ -271,7 +298,7 @@ The page keeps track, for each user, of the items they have seen and read:
 - On a user's first visit to a feed, items older than `FirstVisitNewItemDays` (default 30) count as seen and read, so a feed's whole history does not show as new. Set it to `0` to show every item as new. It applies only to users with no state yet for that feed.
 - **Mark all as read** marks every item of the feeds in view seen and read, and keeps the "Opened" marks. Items that arrive later with a newer date are new again. In **All feeds** it waits until every feed has loaded.
 
-The state lives only in the browser's local storage, one key per feed and user: `kentico-labs-news-feed:{feed}:{user key}`. The user key is an HMAC-SHA256 of the user's GUID keyed with the site's `CMSHashStringSalt`, so the GUID is not stored and another user of the same browser has separate state. Nothing is sent to the server, nothing is cleared on sign-out, and the state does not follow the user to another browser. To keep it small, item IDs are stored as short hashes, each list keeps at most 1,000 IDs (the largest `MaxItems`), IDs of items that left the feed are dropped, and the user's keys for feeds that are no longer registered are removed.
+The state lives only in the browser's local storage, one key per feed and user: `kentico-labs-news-feed:{feed}:{user key}`. The user key is an HMAC-SHA256 of the user's GUID keyed with the site's `CMSHashStringSalt`, so the GUID is not stored and another user of the same browser has separate state. Nothing is sent to the server, nothing is cleared on sign-out, and the state does not follow the user to another browser. To keep it small, item IDs are stored as short hashes, each list keeps at most 1,000 IDs (the largest `MaxItems`), IDs of items that left the feed are dropped, and the user's keys for feeds that are no longer registered, or are disabled, are removed.
 
 ## Upgrading from Kentico.Xperience.NewsFeed
 
@@ -290,7 +317,7 @@ Version 3.0.0 renames the packages to the Kentico Labs names and needs Xperience
    - `Kentico.Xperience.NewsFeed.Services` → `Kentico.Xperience.Labs.NewsFeed.Services`
    - `Kentico.Xperience.NewsFeed.Admin` → `Kentico.Xperience.Labs.NewsFeed.Admin`
    - `AddNewsFeed()` is in the `Kentico.Xperience.Labs.NewsFeed` namespace: add `using Kentico.Xperience.Labs.NewsFeed;`
-1. Replace your `INewsFeedService` implementation with a feed registration: `AddNewsFeed(configuration, feeds => …)` with `AddGraphQL()` and a mapping of your content type, `AddRss()`, or your own `INewsFeedSource` with `AddSource<T>()`. See [Feeds](#feeds).
+1. Replace your `INewsFeedService` implementation with a feed registration: `AddNewsFeed(configuration, feeds => …)` with `AddGraphQL()` and a mapping of your content type, `AddRss()`, or your own `INewsFeedSource` with `AddSource<T>()`. See [Feeds](#feeds). [Kentico's feeds](#kentico-feeds) are now on by default; disable the ones you do not want.
 1. Move your settings from the `Kentico:NewsFeed` section to `KenticoLabsNewsFeed:Feeds:<feed name>`. `EndpointUrl`, `BearerToken`, `FeedItemId`, and `CacheDurationMinutes` keep their names.
 1. In your `UIApplication` attribute, change the client template path from `@kentico/xperience-integrations-news-feed-web-admin/NewsFeed` to `@kentico/xperience-labs-news-feed-admin/NewsFeed`. You can keep your application identifier, slug, name, and category.
 1. If you use the admin client in `Proxy` mode, rename the `CMSAdminClientModuleSettings` key from `kentico-xperience-integrations-news-feed-web-admin` to `kentico-xperience-labs-news-feed-admin`.

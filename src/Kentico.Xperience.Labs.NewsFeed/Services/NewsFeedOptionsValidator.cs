@@ -13,9 +13,9 @@ internal sealed class NewsFeedOptionsValidator(NewsFeedRegistrations registratio
         var failures = new List<string>();
         var registered = registrations.All.Select(registration => registration.Name).ToHashSet(StringComparer.Ordinal);
 
-        if (registered.Count == 0)
+        if (!registered.Any(feed => options.Feeds.GetValueOrDefault(feed)?.Enabled ?? true))
         {
-            failures.Add("No news feeds are registered. Add them with AddNewsFeed(configuration, feeds => feeds.AddGraphQL(…)).");
+            failures.Add("Every news feed is disabled. Enable one, or add one with AddNewsFeed(configuration, feeds => feeds.AddGraphQL(…)).");
         }
 
         // Root settings (Feeds is checked per feed below)
@@ -33,6 +33,11 @@ internal sealed class NewsFeedOptionsValidator(NewsFeedRegistrations registratio
         foreach (var registration in registrations.All)
         {
             var settings = options.Feeds.GetValueOrDefault(registration.Name) ?? new NewsFeedSettings();
+            if (!settings.Enabled)
+            {
+                continue;
+            }
+
             string prefix = $"{Prefix}:{registration.Name}";
 
             var results = new List<ValidationResult>();
