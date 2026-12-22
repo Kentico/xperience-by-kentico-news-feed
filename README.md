@@ -41,7 +41,7 @@ Limitations:
 
 ## Screenshots
 
-![News Feed highlighted in the Xperience administration dashboard](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-news-feed/main/images/administration-dashboard-news-feed-highlight.jpg)
+![Administration dashboard with the Headless channels and Product News (news feed) tiles outlined](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-news-feed/main/images/screenshots/admin-dashboard.png)
 
 ![News Feed page with the feed dropdown open, showing new item counts](https://raw.githubusercontent.com/Kentico/xperience-by-kentico-news-feed/main/images/screenshots/admin-news-feed.png)
 
