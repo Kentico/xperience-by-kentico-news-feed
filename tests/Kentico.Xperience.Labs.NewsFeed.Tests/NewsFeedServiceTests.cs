@@ -85,6 +85,16 @@ public class NewsFeedServiceTests
     }
 
     [Test]
+    public void Feed_Http_Clients_Limit_Response_Size()
+    {
+        using var provider = BuildProvider(feeds => feeds.AddRss("rss", rss => rss.Url("https://example.com/rss")));
+
+        var client = provider.GetRequiredService<IHttpClientFactory>().CreateClient(NewsFeedService.HttpClientName("rss"));
+
+        Assert.That(client.MaxResponseContentBufferSize, Is.EqualTo(NewsFeedServiceCollectionExtensions.MaxResponseBytes));
+    }
+
+    [Test]
     public async Task Forced_Refresh_Fetches_Again()
     {
         FakeSource.Next = () => new NewsFeedData("T", "", [Item("a", 1)]);

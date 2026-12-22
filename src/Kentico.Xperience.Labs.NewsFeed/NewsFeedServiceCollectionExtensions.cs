@@ -23,6 +23,11 @@ public static class NewsFeedServiceCollectionExtensions
     ///     .AddRss("security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml")));
     /// </code>
     /// </example>
+    /// <summary>
+    /// Largest feed response read, in bytes (10 MB). A larger response fails the fetch.
+    /// </summary>
+    public const long MaxResponseBytes = 10 * 1024 * 1024;
+
     public static IServiceCollection AddNewsFeed(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -39,7 +44,10 @@ public static class NewsFeedServiceCollectionExtensions
 
         foreach (var registration in builder.Registrations)
         {
-            services.AddHttpClient(NewsFeedService.HttpClientName(registration.Name)).AddStandardResilienceHandler();
+            services.AddHttpClient(NewsFeedService.HttpClientName(registration.Name))
+                // Feeds are often public and untrusted: a huge response fails the fetch instead of filling memory
+                .ConfigureHttpClient(client => client.MaxResponseContentBufferSize = MaxResponseBytes)
+                .AddStandardResilienceHandler();
         }
 
         services.AddSingleton(new NewsFeedRegistrations(builder.Registrations));

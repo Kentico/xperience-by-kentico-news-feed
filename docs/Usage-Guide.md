@@ -163,6 +163,8 @@ Feed content usually comes from another system, often another organization, so t
 - sanitizes `DescriptionHtml`: removes scripts, event handlers, `style`, `class`, and `id` attributes, forms, and links that are not `http`, `https`, or `mailto`; links open in a new tab with `rel="noopener noreferrer"`
 - keeps `CtaUrl` and `ImageUrl` only when they are absolute `http` or `https` URLs, and drops the call to action otherwise
 
+Responses larger than 10 MB fail the fetch (the feed shows its last good copy, if any), so a huge feed cannot exhaust memory.
+
 ### Last good copy
 
 After each successful fetch, the library saves the feed to `App_Data/NewsFeed/{feed}/feed.json` under the application content root. When a later fetch fails, the page shows that copy with a warning instead of an empty feed, including after a restart. Only feed data is saved, never settings or tokens.
