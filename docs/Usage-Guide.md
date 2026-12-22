@@ -82,12 +82,12 @@ The server fetches them when a user opens the page, and caches them for 60 minut
 ```json
 "KenticoLabsNewsFeed": {
   "Feeds": {
-    "xbyk-security": { "Enabled": false },
-    "xbyk-releases": { "Enabled": false },
     "community-blog": { "Enabled": false }
   }
 }
 ```
+
+At least one feed must stay enabled, or the application does not start. Disable all three only when you register a feed of your own.
 
 Any other [feed setting](#configuration-reference) you add, for example `DisplayName`, overrides only that default. To replace a feed, register your own feed with the same name.
 
