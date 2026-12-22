@@ -160,7 +160,7 @@ public sealed class ReleaseNotesSource(IReleaseNotesClient client) : INewsFeedSo
 
 Feed content usually comes from another system, often another organization, so the library does not trust it. Before a feed is cached, it:
 
-- sanitizes `DescriptionHtml`: removes scripts, event handlers, `style`, `class`, and `id` attributes, forms, and links that are not `http`, `https`, or `mailto`; links open in a new tab with `rel="noopener noreferrer"`
+- sanitizes `DescriptionHtml`: removes scripts, event handlers, `style`, `class`, `id`, and `name` attributes, forms, and links that are not `http`, `https`, or `mailto`; links open in a new tab with `rel="noopener noreferrer"`
 - keeps `CtaUrl` and `ImageUrl` only when they are absolute `http` or `https` URLs, and drops the call to action otherwise
 
 Responses larger than 10 MB fail the fetch (the feed shows its last good copy, if any), so a huge feed cannot exhaust memory.

@@ -50,6 +50,8 @@ internal static class NewsFeedContentSanitizer
         sanitizer.AllowedAttributes.Remove("style");
         sanitizer.AllowedAttributes.Remove("class");
         sanitizer.AllowedAttributes.Remove("id");
+        // name, like id, can shadow document properties (DOM clobbering, e.g. <img name="querySelector">)
+        sanitizer.AllowedAttributes.Remove("name");
         sanitizer.AllowedTags.Remove("form");
         sanitizer.AllowedTags.Remove("input");
         sanitizer.AllowedTags.Remove("button");

@@ -29,6 +29,11 @@ public class NewsFeedContentSanitizerTests
     }
 
     [Test]
+    public void SanitizeHtml_Removes_Name_Attributes() =>
+        Assert.That(NewsFeedContentSanitizer.SanitizeHtml("<img name=\"querySelector\" src=\"https://example.com/a.png\">"),
+            Does.Not.Contain("name="));
+
+    [Test]
     public void SanitizeHtml_Removes_JavaScript_Links_And_Opens_Others_In_New_Tab()
     {
         string result = NewsFeedContentSanitizer.SanitizeHtml(
