@@ -168,7 +168,7 @@ internal sealed partial class RssFeedSource(string? url, string ctaLabel) : INew
         string ctaLabel,
         IEnumerable<string?> tags)
     {
-        bool hasLink = Uri.TryCreate(link, UriKind.Absolute, out _);
+        bool hasLink = NewsFeedContentSanitizer.SanitizeUrl(link) is not null;
 
         return new NewsFeedItemData(id, heading, description, publishedAt)
         {

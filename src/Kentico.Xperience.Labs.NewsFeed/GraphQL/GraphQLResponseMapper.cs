@@ -62,7 +62,8 @@ internal static class GraphQLResponseMapper
 
     private static string? ResolveUrl(string? value, Uri endpoint)
     {
-        if (value is null || Uri.TryCreate(value, UriKind.Absolute, out _))
+        // Scheme check, not UriKind.Absolute alone: on Linux "/path" parses as an absolute file URI
+        if (value is null || IsHttpUrl(value))
         {
             return value;
         }
@@ -71,6 +72,9 @@ internal static class GraphQLResponseMapper
             ? resolved.AbsoluteUri
             : null;
     }
+
+    private static bool IsHttpUrl(string value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
     private static DateTimeOffset? ParseDate(string? value) =>
         DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date)
