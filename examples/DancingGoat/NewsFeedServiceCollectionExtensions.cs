@@ -11,8 +11,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DancingGoat;
 
 /// <summary>
-/// The sample's feeds: three headless channels that share the <c>DancingGoat.FeedItem</c> type, three RSS feeds,
-/// and an optional feed of synthetic items.
+/// The sample's feeds: three headless channels that share the <c>DancingGoat.FeedItem</c> type and an
+/// optional feed of synthetic items. The library adds Kentico's three RSS feeds.
 /// </summary>
 public static class NewsFeedServiceCollectionExtensions
 {
@@ -34,11 +34,6 @@ public static class NewsFeedServiceCollectionExtensions
             {
                 feeds.AddGraphQL(feed, source => MapFeedItems(source, feed));
             }
-
-            feeds
-                .AddRss("xbyk-security", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-security.xml"))
-                .AddRss("xbyk-releases", rss => rss.Url("https://docs.kentico.com/feeds/xbyk-releases.xml"))
-                .AddRss("community-blog", rss => rss.Url("https://community.kentico.com/blog/rss"));
 
             if (previewEnabled)
             {

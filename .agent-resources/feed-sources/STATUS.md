@@ -39,10 +39,17 @@
 ## Done (slice 4)
 
 - Admin page sends `userKey` (HMAC-SHA256 of the user GUID with `CMSHashStringSalt`).
-- Client state per feed and user in local storage (`kentico-labs-news-feed:{feed}:{userKey}`, version 3): `lastSeenUtc`, hashed `seenIds` and `readIds` (500 max each), pruned to the feed's items after a good load; keys of unregistered feeds removed; `storage` events sync tabs. First visit: `FirstVisitNewItemDays` back (setting, default 30, 0 = all new).
+- Client state per feed and user in local storage (`kentico-labs-news-feed:{feed}:{userKey}`, version 3): `lastSeenUtc`, hashed `seenIds` and `readIds` (1,000 max each), pruned to the feed's items after a good load; keys of unregistered feeds removed; `storage` events sync tabs. First visit: `FirstVisitNewItemDays` back (setting, default 30, 0 = all new).
 - Seen after 1 s in view (`useSeenOnView`); read when the call to action is opened (or seen, without one). New badge (fades out), "✓ Opened", "N new" in the dropdown, dot and ring in the table of contents, **Mark all as read** (waits for every feed in All feeds).
 - Sample: `PreviewFeedSource` dates from the start of the UTC day.
 - e2e: seen in view, read on call to action, Mark all as read (10 pass, twice).
+
+## Done (3.0.0-prerelease-1)
+
+- Slices 1 to 4 merged (PR 8, `a78bb61`).
+- Kentico's RSS feeds registered by default (`KenticoFeeds.cs`), after the site's feeds; default settings applied before the configuration is bound, so a site overrides single values. `NewsFeedSettings.Enabled` turns any feed off. At least one feed must be enabled.
+- DancingGoat no longer registers or configures the three RSS feeds.
+- README uses absolute links and images, because nuget.org shows it.
 
 ## Open checks
 
@@ -56,6 +63,7 @@
 
 ## Next
 
+- Publish `3.0.0-prerelease-1`, test it in a separate project, then clear `VersionSuffix` and publish 3.0.0.
 - Later: published API keys per channel; version targeting (see PLAN.md)
 
 ## Pending decisions

@@ -31,6 +31,11 @@ public sealed class NewsFeedOptions
 public sealed class NewsFeedSettings
 {
     /// <summary>
+    /// When <see langword="false"/>, the feed is not fetched or shown, and its other settings are not validated.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>
     /// Feed title shown in the administration. Overrides the title the source returns.
     /// </summary>
     public string? DisplayName { get; set; }

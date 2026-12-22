@@ -1195,7 +1195,7 @@
         "type": "Project",
         "dependencies": {
           "Kentico.Xperience.Admin": "[32.0.0, )",
-          "Kentico.Xperience.Labs.NewsFeed": "[3.0.0, )"
+          "Kentico.Xperience.Labs.NewsFeed": "[3.0.0-prerelease-1, )"
         }
       },
       "Microsoft.Bcl.Cryptography": {

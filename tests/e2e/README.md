@@ -39,7 +39,7 @@ Before a commit: `npm run format`, `npm run lint`, `npm run typecheck`. CI runs 
 - Each `screenshots/*.screenshots.ts` drives the UI (with the tests' page objects) to the state to show, waits for it with `expect`, and calls `capture(page, name, options)` from `shared/screenshot.ts`. Admin captures start signed in.
 - `capture` uses a fixed 1440×900 light view with reduced motion, so content that animates in on scroll is shown at once. In the administration it cuts off the license banner and handles its inner scroll area. Options: `fullHeight` (full page, up to a height), `cropHeight`, `element` (one element).
 - Content the captures need belongs in the CI repository, so every database has it. Captures that create data (imports, submissions) should run against a database you can throw away.
-- Link the images from `README.md` or `docs/` with relative paths: `![Imports list](./images/screenshots/imports-list.png)`.
+- Link the images from `docs/` with relative paths. In the root `README.md` use absolute URLs (`https://raw.githubusercontent.com/<owner>/<repo>/main/images/screenshots/<name>.png`): nuget.org shows that file and does not resolve relative links.
 
 ## CI
 

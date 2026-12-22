@@ -3,7 +3,7 @@
     <AdminOrgName>kentico</AdminOrgName>
     <Product>Xperience by Kentico Labs: News Feed administration</Product>
     <Title>$(Product)</Title>
-    <Description>Adds the News Feed page to the Xperience by Kentico administration. It shows news from a headless channel or another source you implement.</Description>
+    <Description>Adds the News Feed page to the Xperience by Kentico administration. It shows one or more news feeds from headless channels, RSS and Atom feeds, or your own source, and includes Kentico's security, release, and community blog feeds.</Description>
   </PropertyGroup>
 
   <ItemGroup>

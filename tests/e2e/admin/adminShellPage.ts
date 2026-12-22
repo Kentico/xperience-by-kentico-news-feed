@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { adminBaseUrl } from "../shared/config";
 
 // Page object for the administration shell. Selectors for the built-in admin UI
@@ -18,6 +18,13 @@ export class AdminShellPage {
     await expect(this.page.locator('a[aria-label="System"]')).toBeVisible({
       timeout: 30_000,
     });
+  }
+
+  // An application's tile on the dashboard
+  dashboardTile(name: string): Locator {
+    return this.page
+      .getByTestId("action-tile")
+      .and(this.page.getByRole("link", { name, exact: true }));
   }
 
   // Opens an application category in the left navigation

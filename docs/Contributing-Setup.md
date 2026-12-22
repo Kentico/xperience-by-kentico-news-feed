@@ -273,7 +273,7 @@ Set once by a repository admin. Required for repositories in the Kentico organiz
 
 The package version comes from `VersionPrefix` and `VersionSuffix` in `Directory.Build.props`. A release is that version, published from `main`.
 
-1. Set `VersionPrefix` to the new version. For a pre-release, set `VersionSuffix` to `prerelease-1` and raise the number for each further pre-release of the same version.
+1. Set `VersionPrefix` to the new version. For a pre-release, set `VersionSuffix` to `prerelease-1` and raise the number for each further pre-release of the same version. After each version change, run `dotnet restore --force-evaluate` and commit the lock file: it records the version one library requires of the other.
 1. Update the version matrix in `README.md` when the supported Xperience versions change.
 1. Merge the change to `main` through a pull request.
 1. Run the publish pipeline for `main` (below) and confirm the packages on nuget.org.

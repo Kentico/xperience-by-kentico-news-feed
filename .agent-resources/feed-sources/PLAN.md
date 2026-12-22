@@ -22,6 +22,7 @@ Design for enhancements 5, 6, and 7 from the December 2026 review. The library o
 | 8 | No schema import in the admin UI (see "Schema import at runtime"). | 2026-12-20 |
 | 9 | Built-in RSS source in the core package, needed for the DancingGoat sample (Xperience security advisories, Xperience releases, community blog). | 2026-12-20 |
 | 10 | Sample: one headless channel per feed (permissions are per channel). Each channel's root headless items are the feed items, through one shared headless content type, `DancingGoat.FeedItem`. Shape variety comes from its linked-content fields. The existing `NewsFeed` channel keeps the single-item root shape. | 2026-12-20 |
+| 11 | Kentico's three RSS feeds (`xbyk-security`, `xbyk-releases`, `community-blog`) are registered by default, after the site's feeds. `Enabled: false` in a feed's settings turns it off; it works for every feed. A site feed with the same name replaces the default. | 2026-12-22 |
 
 ## Schema file (mapping, 6)
 

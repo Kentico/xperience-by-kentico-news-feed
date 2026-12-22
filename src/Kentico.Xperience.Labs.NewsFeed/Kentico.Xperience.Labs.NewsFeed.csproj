@@ -3,7 +3,7 @@
   <PropertyGroup>
     <Product>Xperience by Kentico Labs: News Feed</Product>
     <Title>$(Product)</Title>
-    <Description>Core services and registration for Xperience by Kentico Labs: News Feed, which shows news from a headless channel in the Xperience administration.</Description>
+    <Description>Core services and registration for Xperience by Kentico Labs: News Feed, which shows news in the Xperience administration from headless channels, RSS and Atom feeds, or your own source. Includes Kentico's security, release, and community blog feeds.</Description>
   </PropertyGroup>
 
   <ItemGroup>
