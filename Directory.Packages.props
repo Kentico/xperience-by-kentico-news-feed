@@ -28,7 +28,7 @@
   </ItemGroup>
   <ItemGroup Label="News feed">
     <!-- 10.x line: matches the Microsoft.Extensions 10 packages Xperience runs on -->
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.11.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
   </ItemGroup>
   <ItemGroup Label="Scripts">
     <!-- scripts/Export-GraphQLSchema.cs; same HotChocolate version as Kentico.Xperience.WebApp uses -->
