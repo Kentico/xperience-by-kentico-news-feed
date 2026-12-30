@@ -15,6 +15,9 @@ updates:
       semver-major-days: 7
     ignore:
       - dependency-name: "Kentico.Xperience.*"
+      # Library dependency: stay on the 10.x line to match Xperience until it supports .NET 11
+      - dependency-name: "Microsoft.Extensions.Http.Resilience"
+        versions: [">=11.0.0"]
     groups:
       # Bumps together; keep sdk.version in aspire.config.json in step
       aspire:
